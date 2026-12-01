@@ -15,6 +15,6 @@ def answers():
     return answers
 
 
-@pytest.mark.parametrize("number", [(1)])
+@pytest.mark.parametrize("number", [1, 2])
 def test_puzzles(number, answers):
     assert main.run_puzzle(number) == answers[str(number)]
