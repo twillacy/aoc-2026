@@ -24,13 +24,29 @@ def puzzle_number_to_code(puzzle_number: int) -> str:
     return f"{puzzle_number:02d}"
 
 
+
+additional_args = {
+    1: dict(most_common=True),
+    2: dict(most_common=False),
+}
+
+reuse_mapping = {
+    1: 1,
+    2: 1,
+}
+
+
 def run_puzzle(puzzle_number: int) -> object:
-    puzzle_code = puzzle_number_to_code(puzzle_number)
+    # input data and solver module might be reused
+    remapped_puzzle_number = reuse_mapping[puzzle_number]
+
+    puzzle_code = puzzle_number_to_code(remapped_puzzle_number)
 
     puzzle_data = load_input_data(puzzle_code=puzzle_code)
 
     puzzle = importlib.import_module(f"advent.puzzle_{puzzle_code}")
-    return puzzle.main(puzzle_data)
+    # additional args vary per logical puzzle ID and are not reused along with module/input data
+    return puzzle.main(puzzle_data, **additional_args[puzzle_number])
 
 
 def main():
