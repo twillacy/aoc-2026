@@ -1,3 +1,5 @@
+import subprocess
+
 import pytest
 
 from advent import main
@@ -23,3 +25,14 @@ def test_load_input_data():
 
     for entry in input_data:
         assert type(entry) is int
+
+
+@pytest.mark.parametrize("number", [1, 2])
+def test_commandline(number):
+    subprocess.check_call(f"just run {number}")
+
+
+def test_commandline_fails():
+    # errors on unsupported number
+    with pytest.raises(subprocess.CalledProcessError):
+        subprocess.check_call("just run 999")
