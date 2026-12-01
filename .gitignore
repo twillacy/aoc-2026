@@ -1,6 +1,7 @@
 # stuff specific to the local repo here, at the top of the file
 test_reports
 puzzle_inputs
+tests/test_data/answers.json
 
 # coverage report
 lcov.info

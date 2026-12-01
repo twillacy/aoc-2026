@@ -24,6 +24,15 @@ def puzzle_number_to_code(puzzle_number: int) -> str:
     return f"{puzzle_number:02d}"
 
 
+def run_puzzle(puzzle_number: int) -> object:
+    puzzle_code = puzzle_number_to_code(puzzle_number)
+
+    puzzle_data = load_input_data(puzzle_code=puzzle_code)
+
+    puzzle = importlib.import_module(f"advent.puzzle_{puzzle_code}")
+    return puzzle.main(puzzle_data)
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Run the given-numbered puzzle script and pass it the matching given-numbered input"
@@ -32,12 +41,7 @@ def main():
 
     args = parser.parse_args()
 
-    puzzle_code = puzzle_number_to_code(args.puzzle_number)
-
-    puzzle_data = load_input_data(puzzle_code=puzzle_code)
-
-    puzzle = importlib.import_module(f"puzzle_{puzzle_code}", "advent")
-    puzzle.main(puzzle_data)
+    run_puzzle(args.puzzle_number)
 
 
 if __name__ == "__main__":

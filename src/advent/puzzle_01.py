@@ -1,4 +1,4 @@
-def main(input_data: list[int]):
+def main(input_data: list[int]) -> int:
     counter = {}
     for id in input_data:
         counter.setdefault(id, 0)
@@ -22,3 +22,4 @@ def main(input_data: list[int]):
         result *= id
 
     print(f"Answer: {result}")
+    return result
