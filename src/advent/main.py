@@ -34,8 +34,10 @@ def main():
 
     puzzle_code = puzzle_number_to_code(args.puzzle_number)
 
+    puzzle_data = load_input_data(puzzle_code=puzzle_code)
+
     puzzle = importlib.import_module(f"puzzle_{puzzle_code}", "advent")
-    puzzle.main()
+    puzzle.main(puzzle_data)
 
 
 if __name__ == "__main__":
