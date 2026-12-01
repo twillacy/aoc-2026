@@ -1,7 +1,7 @@
 set shell := ["powershell.exe", "-c"]
 
 run PUZZLE_NUMBER:
-    uv run src/advent/puzzle_{{PUZZLE_NUMBER}}.py
+    uv run src/advent/main.py {{PUZZLE_NUMBER}}
 
 test *FLAGS:
-    uv run pytest --html=test_reports/report.html --cov=inflationcalc --cov-report=lcov:lcov.info {{FLAGS}} tests/
+    uv run pytest --html=test_reports/report.html --cov=advent --cov-report=lcov:lcov.info {{FLAGS}} tests/
