@@ -1,11 +1,9 @@
-example_program = "obbvb"
-
 PATH_PATTERN = "roygbv"
 
 def main(input_data: str, sub_puzzle: int) -> int:    
     distance = 0
     
-    for instruction in example_program:
+    for instruction in input_data:
         print(f"instruction: {instruction}")
         target_position = PATH_PATTERN.find(instruction)
         print(f"target_position: {target_position}")

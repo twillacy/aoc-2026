@@ -23,10 +23,13 @@ def parse_puzzle_code(puzzle_code: str) -> tuple[str, int]:
     return main_code, int(sub_number)
 
 
-def run_puzzle(puzzle_code: str) -> object:    
+def run_puzzle(puzzle_code: str, data_override: str | None = None) -> object:
     main_code, sub_code = parse_puzzle_code(puzzle_code)
 
-    puzzle_data = load_input_data(puzzle_code=main_code)
+    if data_override:
+        puzzle_data = data_override
+    else:
+        puzzle_data = load_input_data(puzzle_code=main_code)
 
     puzzle = importlib.import_module(f"advent.puzzle_{main_code}")
 
@@ -37,7 +40,11 @@ def main():
     parser = argparse.ArgumentParser(
         description="Run the given-numbered puzzle script and pass it the matching given-numbered input"
     )
-    parser.add_argument("puzzle_code", type=str, help="Code of the puzzle to run, specified as <day>.<sub-puzzle>, eg '1.2'")
+    parser.add_argument(
+        "puzzle_code",
+        type=str,
+        help="Code of the puzzle to run, specified as <day>.<sub-puzzle>, eg '1.2'",
+    )
 
     args = parser.parse_args()
 
