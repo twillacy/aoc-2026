@@ -13,20 +13,21 @@ def parse_data(input_data: str) -> list[int]:
     return parsed_data
 
 
-def main(input_data: str, most_common: bool) -> int:
+def main(input_data: str, sub_puzzle: int) -> int:
     counter = Counter()
 
     for id in parse_data(input_data):
         counter[id] += 1
 
-    if most_common:
-        descriptor = "most"
-    else:
-        descriptor = "least"
-
+    descriptors = {
+        1: "most",
+        2: "least",
+    }
+    descriptor = descriptors[sub_puzzle]
+    
     _most_common = counter.most_common()
 
-    if not most_common:
+    if sub_puzzle == 2:
         _most_common.reverse()
 
     result = 1

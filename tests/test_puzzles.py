@@ -5,6 +5,7 @@ import pytest
 
 
 from advent import main
+from tests.constants import ALL_PUZZLE_CODES
 
 
 @pytest.fixture
@@ -15,6 +16,6 @@ def answers():
     return answers
 
 
-@pytest.mark.parametrize("number", [1, 2])
+@pytest.mark.parametrize("number", ALL_PUZZLE_CODES)
 def test_puzzles(number, answers):
-    assert main.run_puzzle(number) == answers[str(number)]
+    assert main.run_puzzle(number) == answers[number]

@@ -16,40 +16,32 @@ def puzzle_number_to_code(puzzle_number: int) -> str:
     return f"{puzzle_number:02d}"
 
 
+def parse_puzzle_code(puzzle_code: str) -> tuple[str, int]:
+    main_number, sub_number = puzzle_code.split(".")
 
-additional_args = {
-    1: dict(most_common=True),
-    2: dict(most_common=False),
-}
-
-reuse_mapping = {
-    1: 1,
-    2: 1,
-}
+    main_code = puzzle_number_to_code(int(main_number))
+    return main_code, int(sub_number)
 
 
-def run_puzzle(puzzle_number: int) -> object:
-    # input data and solver module might be reused
-    remapped_puzzle_number = reuse_mapping[puzzle_number]
+def run_puzzle(puzzle_code: str) -> object:    
+    main_code, sub_code = parse_puzzle_code(puzzle_code)
 
-    puzzle_code = puzzle_number_to_code(remapped_puzzle_number)
+    puzzle_data = load_input_data(puzzle_code=main_code)
 
-    puzzle_data = load_input_data(puzzle_code=puzzle_code)
+    puzzle = importlib.import_module(f"advent.puzzle_{main_code}")
 
-    puzzle = importlib.import_module(f"advent.puzzle_{puzzle_code}")
-    # additional args vary per logical puzzle ID and are not reused along with module/input data
-    return puzzle.main(puzzle_data, **additional_args[puzzle_number])
+    return puzzle.main(puzzle_data, sub_code)
 
 
 def main():
     parser = argparse.ArgumentParser(
         description="Run the given-numbered puzzle script and pass it the matching given-numbered input"
     )
-    parser.add_argument("puzzle_number", type=int, help="Number of the puzzle to run")
+    parser.add_argument("puzzle_code", type=str, help="Code of the puzzle to run, specified as <day>.<sub-puzzle>, eg '1.2'")
 
     args = parser.parse_args()
 
-    run_puzzle(args.puzzle_number)
+    run_puzzle(args.puzzle_code)
 
 
 if __name__ == "__main__":
