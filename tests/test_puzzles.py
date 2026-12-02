@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -36,8 +37,10 @@ def test_puzzles(code, answers):
 
 @pytest.mark.parametrize("code", ALL_PUZZLE_CODES)
 def test_examples(code, examples):
-    puzzle_examples = examples[code]
-    for input_data, expected_answer in puzzle_examples.items():
+    puzzle_examples: list[dict[str, Any]] = examples[code]
+    for example in puzzle_examples:
+        input_data = example["input"]
+        expected_answer = example["answer"]
         print(
             f"Running puzzle {code} with example input {input_data}, expecting result: {expected_answer}"
         )
