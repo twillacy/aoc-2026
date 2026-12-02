@@ -24,7 +24,7 @@ def main(input_data: str, sub_puzzle: int) -> int:
         2: "least",
     }
     descriptor = descriptors[sub_puzzle]
-    
+
     _most_common = counter.most_common()
 
     if sub_puzzle == 2:

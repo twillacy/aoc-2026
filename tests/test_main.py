@@ -22,7 +22,7 @@ def test_load_input_data():
     input_data = main.load_input_data("01")
 
     assert input_data
-    assert type(input_data) is str    
+    assert type(input_data) is str
 
 
 @pytest.mark.parametrize("number", ALL_PUZZLE_CODES)
