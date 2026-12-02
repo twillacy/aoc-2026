@@ -28,5 +28,23 @@
       "input": "vvvvvv",
       "answer": 35
     }
+  ],
+  "2.2": [
+    {
+      "input": "rybryb",
+      "answer": 32
+    },
+    {
+      "input": "vrvbvg",
+      "answer": 33
+    },
+    {
+      "input": "groovyyoyo",
+      "answer": 55
+    },
+    {
+      "input": "roygbvroygbvroygbv",
+      "answer": 103
+    }
   ]
 }
