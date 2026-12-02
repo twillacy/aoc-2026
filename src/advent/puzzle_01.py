@@ -1,12 +1,24 @@
 from collections import Counter
 
 
-def main(input_data: list[int], most_common: bool) -> int:
+def parse_data(input_data: str) -> list[int]:
+    parsed_data = []
+
+    for line in input_data.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        parsed_data.append(int(line))
+
+    return parsed_data
+
+
+def main(input_data: str, most_common: bool) -> int:
     counter = Counter()
 
-    for id in input_data:
+    for id in parse_data(input_data):
         counter[id] += 1
-        
+
     if most_common:
         descriptor = "most"
     else:

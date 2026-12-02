@@ -20,11 +20,8 @@ def test_puzzle_number_to_code(number, expected_result):
 def test_load_input_data():
     input_data = main.load_input_data("01")
 
-    assert type(input_data) is list
-    assert len(input_data) == 1999
-
-    for entry in input_data:
-        assert type(entry) is int
+    assert input_data
+    assert type(input_data) is str    
 
 
 @pytest.mark.parametrize("number", [1, 2])
