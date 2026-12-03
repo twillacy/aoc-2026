@@ -1,12 +1,17 @@
 import json
+import logging
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 
-from advent import main
+from advent import main, LOGGER_NAME
 from tests.constants import ALL_PUZZLE_CODES
+
+logger = logging.getLogger(LOGGER_NAME)
+# always debug level in tests
+logger.setLevel(logging.DEBUG)
 
 
 @pytest.fixture
@@ -36,7 +41,7 @@ def test_puzzles(code, answers):
     if expected_answer == "":
         pytest.skip("Answer not known yet, can't test!")
 
-    print(f"Running puzzle {code}, expecting answer: {expected_answer}")
+    logger.info(f"Running puzzle {code}, expecting answer: {expected_answer}")
     assert main.run_puzzle(code) == expected_answer
 
 
@@ -55,8 +60,8 @@ def test_examples(code, examples, test_data):
                 input_data = input_file.read()
 
         expected_answer = example["answer"]
-        print(
+        logger.info(
             f"Running puzzle {code} with example input {summary}, expecting result: {expected_answer}"
         )
         assert main.run_puzzle(code, data_override=input_data) == expected_answer
-        print("Success!")
+        logger.info("Success!")

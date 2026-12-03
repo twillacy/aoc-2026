@@ -1,6 +1,10 @@
+import logging
 import uuid
 from typing import Self
 
+from advent import LOGGER_NAME
+
+logger = logging.getLogger(LOGGER_NAME)
 
 Coordinate = tuple[int, int]
 
@@ -86,10 +90,10 @@ class Square:
 
         Also returns whether the current square was completed.
         """
-        print(f"Checking coordinate {coordinate} against {self}")
+        logger.debug(f"Checking coordinate {coordinate} against {self}")
 
         if coordinate[0] < self.left:
-            print("Coordinate out-of-bounds to left, leaving")
+            logger.debug("Coordinate out-of-bounds to left, leaving")
             return None, False
 
         # scanning order demands that top_right will be next to form
@@ -100,17 +104,19 @@ class Square:
                 self.right = coordinate[0]
                 # off-by-1 on purpose to make computations easier, only equality matters anyway
                 self.size = self.right - self.left
-                print("Assigned top_right, leaving")
+                logger.debug("Assigned top_right, leaving")
                 return None, False
             else:
                 # we can't add it to the current square but it's a viable pairing, fork!
                 new_square = type(self)(top_left=self.top_left, top_right=coordinate)
-                print(f"Forked on top_right, leaving with new instance: {new_square}")
+                logger.debug(
+                    f"Forked on top_right, leaving with new instance: {new_square}"
+                )
                 return new_square, False
 
         if not self.top_right:
             # if top_right hasn't formed by now the square is a dud
-            print("Can't proceed without top_right, leaving")
+            logger.debug("Can't proceed without top_right, leaving")
             return None, False
 
         # bottom_left must be next to form
@@ -118,7 +124,7 @@ class Square:
             # deliberate off-by-1, see above
             height = coordinate[1] - self.top
             if height != self.size:
-                print("Height not match size, leaving")
+                logger.debug("Height not match size, leaving")
                 return None, False
 
             # don't need to deal with forking for any corner other than top_right,
@@ -127,21 +133,21 @@ class Square:
             # so now there's only one of this candidate and we're just populating it.
             self.bottom_left = coordinate
             self.bottom = coordinate[1]
-            print("Assigned bottom_left, leaving")
+            logger.debug("Assigned bottom_left, leaving")
             return None, False
 
         # can only proceed further once all edges are defined
         if not (self.bottom is not None) and (self.right is not None):
-            print("Not all edges defined, leaving")
+            logger.debug("Not all edges defined, leaving")
             return None, False
 
         # bottom_right must be last and always completes the square
         if coordinate[0] == self.right and coordinate[1] == self.bottom:
             self.bottom_right = coordinate
-            print("Assigned bottom right, leaving with completion")
+            logger.debug("Assigned bottom right, leaving with completion")
             return None, True
 
-        print("Escape hatch, leaving")
+        logger.debug("Escape hatch, leaving")
         return None, False
 
 
@@ -178,14 +184,16 @@ def main(input_data: str, sub_puzzle: int) -> int:
                 candidates_allowed = y != len(lines) - 1 and x != len(line) - 1
                 if candidates_allowed:
                     new_candidate = Square(coordinate)
-                    print(f"Introducing new candidate square: {new_candidate}")
+                    logger.debug(f"Introducing new candidate square: {new_candidate}")
                     candidate_squares.append(new_candidate)
 
-    print(
+    logger.debug(
         f"candidates ({len(candidate_squares)}): {[str(square) for square in candidate_squares]}"
     )
-    print(
+    logger.debug(
         f"completed ({len(completed_squares)}): {[str(square) for square in completed_squares]}"
     )
 
-    return len(completed_squares)
+    answer = len(completed_squares)
+    logger.info(f"Answer: {answer}")
+    return answer
