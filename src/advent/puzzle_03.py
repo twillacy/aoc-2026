@@ -81,6 +81,11 @@ class Square:
         Also returns whether the current square was completed.
         """
         print(f"Checking coordinate {coordinate} against {self}")
+
+        if coordinate[0] < self.left:
+            print("Coordinate out-of-bounds to left, leaving")
+            return None, False
+
         # scanning order demands that top_right will be next to form
         # that also means it defines the edge length of this square!
         if coordinate[0] > self.left and coordinate[1] == self.top:
