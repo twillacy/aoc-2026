@@ -171,7 +171,11 @@ def main(input_data: str, sub_puzzle: int) -> int:
                 if candidates_allowed:
                     candidate_squares.append(Square(coordinate))
 
-    print(f"candidates: {[str(square) for square in candidate_squares]}")
-    print(f"completed: {[str(square) for square in completed_squares]}")
+    print(
+        f"candidates ({len(candidate_squares)}): {[str(square) for square in candidate_squares]}"
+    )
+    print(
+        f"completed ({len(completed_squares)}): {[str(square) for square in completed_squares]}"
+    )
 
     return len(completed_squares)
