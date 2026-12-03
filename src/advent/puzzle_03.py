@@ -172,7 +172,9 @@ def main(input_data: str, sub_puzzle: int) -> int:
                 # last row and column can't form new squares but can finish old ones
                 candidates_allowed = y != len(lines) - 1 and x != len(line) - 1
                 if candidates_allowed:
-                    candidate_squares.append(Square(coordinate))
+                    new_candidate = Square(coordinate)
+                    print(f"Introducing new candidate square: {new_candidate}")
+                    candidate_squares.append(new_candidate)
 
     print(
         f"candidates ({len(candidate_squares)}): {[str(square) for square in candidate_squares]}"
