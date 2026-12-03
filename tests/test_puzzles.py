@@ -37,9 +37,14 @@ def examples(test_data):
 
 @pytest.mark.parametrize("code", ALL_PUZZLE_CODES)
 def test_puzzles(code, answers):
-    expected_answer = answers[code]
+    answer_and_options = answers[code]
+    expected_answer = answer_and_options["answer"]
     if expected_answer == "":
         pytest.skip("Answer not known yet, can't test!")
+
+    if answer_and_options.get("suppress"):
+        # ie. no debug output because this puzzle runner is too noisy
+        logger.setLevel(logging.INFO)
 
     logger.info(f"Running puzzle {code}, expecting answer: {expected_answer}")
     assert main.run_puzzle(code) == expected_answer
