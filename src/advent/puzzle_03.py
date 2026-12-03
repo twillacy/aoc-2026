@@ -96,6 +96,11 @@ class Square:
                 print("Forked on top_right, leaving with new instance")
                 return type(self)(top_left=self.top_left, top_right=coordinate), False
 
+        if not self.top_right:
+            # if top_right hasn't formed by now the square is a dud
+            print("Can't proceed without top_right, leaving")
+            return None, False
+
         # bottom_left must be next to form
         if coordinate[0] == self.left and coordinate[1] > self.top:
             # deliberate off-by-1, see above
