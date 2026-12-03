@@ -16,7 +16,17 @@ class Square:
     right: int | None
 
     def __str__(self) -> str:
-        return f"Square(top_left: {self.top_left}, top_right: {self.top_right}, bottom_left: {self.bottom_left}, bottom_right: {self.bottom_right})"
+        return f"Square(hash={hash(self)} top_left={self.top_left}, top_right={self.top_right}, bottom_left={self.bottom_left}, bottom_right={self.bottom_right})"
+
+    def __hash__(self) -> int:
+        return hash(
+            (
+                self.top_left,
+                self.top_right,
+                self.bottom_left,
+                self.bottom_right,
+            )
+        )
 
     def __init__(
         self,
@@ -98,8 +108,9 @@ class Square:
                 return None, False
             else:
                 # we can't add it to the current square but it's a viable pairing, fork!
-                print("Forked on top_right, leaving with new instance")
-                return type(self)(top_left=self.top_left, top_right=coordinate), False
+                new_square = type(self)(top_left=self.top_left, top_right=coordinate)
+                print(f"Forked on top_right, leaving with new instance: {new_square}")
+                return new_square, False
 
         if not self.top_right:
             # if top_right hasn't formed by now the square is a dud
