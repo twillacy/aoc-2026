@@ -1,50 +1,28 @@
 {
-  "1.1": [
-    {
-      "input": "57\n57\n55\n57\n76\n78\n57\n45\n43\n78\n43\n76\n43\n78\n57\n45\n57\n76\n43\n43\n76",
-      "answer": 186276
-    }
-  ],
-  "1.2": [
-    {
-      "input": "57\n57\n55\n57\n76\n78\n57\n45\n43\n78\n43\n76\n43\n78\n57\n45\n57\n76\n43\n43\n76",
-      "answer": 193050
-    }
-  ],
+  "1.1": [{ "input": "examples/day_01/1.1.txt", "answer": 186276 }],
+  "1.2": [{ "input": "examples/day_01/1.1.txt", "answer": 193050 }],
   "2.1": [
-    {
-      "input": "obbvb",
-      "answer": 16
-    },
-    {
-      "input": "roygbv",
-      "answer": 11
-    },
-    {
-      "input": "vbgyor",
-      "answer": 30
-    },
-    {
-      "input": "vvvvvv",
-      "answer": 35
-    }
+    { "input": "obbvb", "answer": 16 },
+    { "input": "roygbv", "answer": 11 },
+    { "input": "vbgyor", "answer": 30 },
+    { "input": "vvvvvv", "answer": 35 }
   ],
   "2.2": [
-    {
-      "input": "rybryb",
-      "answer": 32
-    },
-    {
-      "input": "vrvbvg",
-      "answer": 33
-    },
-    {
-      "input": "groovyyoyo",
-      "answer": 55
-    },
-    {
-      "input": "roygbvroygbvroygbv",
-      "answer": 103
-    }
+    { "input": "rybryb", "answer": 32 },
+    { "input": "vrvbvg", "answer": 33 },
+    { "input": "groovyyoyo", "answer": 55 },
+    { "input": "roygbvroygbvroygbv", "answer": 103 }
+  ],
+  "3.1": [
+    { "input": "examples/day_03/3.1.01.txt", "answer": 1 },
+    { "input": "examples/day_03/3.1.02.txt", "answer": 1 },
+    { "input": "examples/day_03/3.1.03.txt", "answer": 1 },
+    { "input": "examples/day_03/3.1.04.txt", "answer": 1 },
+    { "input": "examples/day_03/3.1.05.txt", "answer": 2 },
+    { "input": "examples/day_03/3.1.06.txt", "answer": 2 },
+    { "input": "examples/day_03/3.1.07.txt", "answer": 2 },
+    { "input": "examples/day_03/3.1.08.txt", "answer": 2 },
+    { "input": "examples/day_03/3.1.09.txt", "answer": 5 },
+    { "input": "examples/day_03/3.1.10.txt", "answer": 30 }
   ]
 }
