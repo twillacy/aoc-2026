@@ -1,0 +1,146 @@
+from typing import Self
+
+
+Coordinate = tuple[int, int]
+
+
+class Square:
+    size: int | None
+    top_left: Coordinate
+    top_right: Coordinate | None
+    bottom_left: Coordinate | None
+    bottom_right: Coordinate | None
+    top: int
+    bottom: int | None
+    left: int
+    right: int | None
+
+    def __init__(
+        self,
+        top_left: Coordinate,
+        top_right: Coordinate | None = None,
+        bottom_left: Coordinate | None = None,
+        bottom_right: Coordinate | None = None,
+    ):
+        # we're going to scan top-to-bottom left-to-right, all squares are going to begin with a candidate here
+        self.top_left = top_left
+        self.top = self.top_left[1]
+        self.left = self.top_left[0]
+
+        self.top_right = top_right
+        self.bottom_left = bottom_left
+        self.bottom_right = bottom_right
+
+        # validate edges
+        if top_left and bottom_left:
+            assert top_left[0] == bottom_left[0]
+        if top_right and bottom_right:
+            assert top_right[0] == bottom_right[0]
+        if top_left and top_right:
+            assert top_left[1] == top_right[1]
+        if bottom_left and bottom_right:
+            assert bottom_left[1] == bottom_right[1]
+
+        if bottom_left:
+            self.bottom = bottom_left[1]
+        elif bottom_right:
+            self.bottom = bottom_right[1]
+        else:
+            self.bottom = None
+
+        if top_right:
+            self.right = top_right[0]
+        elif bottom_right:
+            self.right = bottom_right[0]
+        else:
+            self.right = None
+
+        if self.right:
+            # starting a forked square, compute size
+            self.size = self.right - self.left
+
+        if self.bottom:
+            assert self.bottom - self.top == self.size
+
+    def is_complete(self) -> bool:
+        return (
+            bool(self.top_left)
+            and bool(self.top_right)
+            and bool(self.bottom_left)
+            and bool(self.bottom_right)
+        )
+
+    def try_add(self, coordinate: Coordinate) -> tuple[Self | None, bool]:
+        """Tries to add to this square.
+
+        If that isn't possible but the change represents a possible new square, returns that.
+
+        Also returns whether the current square was completed.
+        """
+        # scanning order demands that top_right will be next to form
+        # that also means it defines the edge length of this square!
+        if coordinate[0] > self.left and coordinate[1] == self.top:
+            if self.top_right is None:
+                self.top_right = coordinate
+                self.right = coordinate[0]
+                # off-by-1 on purpose to make computations easier, only equality matters anyway
+                self.size = self.right - self.left
+                return None, False
+            else:
+                # we can't add it to the current square but it's a viable pairing, fork!
+                return type(self)(top_left=self.top_left, top_right=coordinate), False
+
+        # bottom_left must be next to form
+        if coordinate[0] == self.left and coordinate[1] < self.top:
+            # deliberate off-by-1, see above
+            height = coordinate[1] - self.top
+            if height != self.size:
+                return None, False
+
+            # don't need to deal with forking for any corner other than top_right,
+            # because only one square of a given size can exist at the given top_left anchor.
+            # we already necessarily set the size of the given square with top_right,
+            # so now there's only one of this candidate and we're just populating it.
+            self.bottom_left = coordinate
+            self.bottom = coordinate[1]
+            return None, False
+
+        # can only proceed further once all edges are defined
+        if not (self.bottom is not None) and (self.right is not None):
+            return None, False
+
+        # bottom_right must be last and always completes the square
+        if coordinate[0] == self.right and coordinate[1] == self.bottom:
+            self.bottom_right = coordinate
+            return None, True
+
+        return None, False
+
+
+def main(input_data: str, sub_puzzle: int) -> int:
+    candidate_squares: list[Square] = []
+    completed_squares: list[Square] = []
+
+    lines = input_data.splitlines()
+    for y, line in enumerate(lines):
+        for x, tile in enumerate(line):
+            if tile == "#":
+                coordinate = (x, y)
+
+                forked_square = None
+
+                # check current candidates first before appending, so we don't check against the newly-spawned candidate
+                for candidate in candidate_squares:
+                    forked_square, completed = candidate.try_add(coordinate)
+                    if completed:
+                        completed_squares.append(candidate)
+
+                if forked_square:
+                    candidate_squares.append(forked_square)
+
+                # last row and column can't form new squares but can finish old ones
+                candidates_allowed = y != len(lines) and x != len(line)
+                if candidates_allowed:
+                    candidate_squares.append(Square(coordinate))
+
+    return len(completed_squares)
