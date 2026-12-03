@@ -45,10 +45,22 @@ def main():
         type=str,
         help="Code of the puzzle to run, specified as <day>.<sub-puzzle>, eg '1.2'",
     )
+    parser.add_argument(
+        "--override-path",
+        type=str,
+        help="Optional file path to load test data from instead of the official input",
+    )
 
     args = parser.parse_args()
 
-    run_puzzle(args.puzzle_code)
+    # TODO learn some better just-fu to have this be properly optional, oh welllll
+    if args.override_path and args.override_path != "NONE":
+        with open(Path(args.override_path).absolute(), "r") as input_file:
+            override_data = input_file.read()
+    else:
+        override_data = None
+
+    run_puzzle(args.puzzle_code, data_override=override_data)
 
 
 if __name__ == "__main__":
