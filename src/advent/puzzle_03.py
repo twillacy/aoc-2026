@@ -157,6 +157,8 @@ def main(input_data: str, sub_puzzle: int) -> int:
 
                 # two squares at different anchors could both fork from the same coordinate, as long as it's to the right of both of them
                 forked_squares = []
+                # HOWEVER the same anchor can't be forked twice!
+                forked_anchors = set()
 
                 # check current candidates first before appending, so we don't check against the newly-spawned candidate
                 for candidate in candidate_squares:
@@ -165,7 +167,10 @@ def main(input_data: str, sub_puzzle: int) -> int:
                         completed_squares.append(candidate)
 
                     if forked_square:
-                        forked_squares.append(forked_square)
+                        anchor = candidate.top_left
+                        if anchor not in forked_anchors:
+                            forked_squares.append(forked_square)
+                        forked_anchors.add(candidate.top_left)
 
                 candidate_squares.extend(forked_squares)
 
