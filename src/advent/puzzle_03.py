@@ -15,6 +15,9 @@ class Square:
     left: int
     right: int | None
 
+    def __str__(self) -> str:
+        return f"Square(top_left: {self.top_left}, top_right: {self.top_right}, bottom_left: {self.bottom_left}, bottom_right: {self.bottom_right})"
+
     def __init__(
         self,
         top_left: Coordinate,
@@ -139,8 +142,11 @@ def main(input_data: str, sub_puzzle: int) -> int:
                     candidate_squares.append(forked_square)
 
                 # last row and column can't form new squares but can finish old ones
-                candidates_allowed = y != len(lines) and x != len(line)
+                candidates_allowed = y != len(lines) - 1 and x != len(line) - 1
                 if candidates_allowed:
                     candidate_squares.append(Square(coordinate))
+
+    print(f"candidates: {[str(square) for square in candidate_squares]}")
+    print(f"completed: {[str(square) for square in completed_squares]}")
 
     return len(completed_squares)
