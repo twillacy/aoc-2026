@@ -152,7 +152,8 @@ def main(input_data: str, sub_puzzle: int) -> int:
             if tile == "#":
                 coordinate = (x, y)
 
-                forked_square = None
+                # two squares at different anchors could both fork from the same coordinate, as long as it's to the right of both of them
+                forked_squares = []
 
                 # check current candidates first before appending, so we don't check against the newly-spawned candidate
                 for candidate in candidate_squares:
@@ -160,8 +161,10 @@ def main(input_data: str, sub_puzzle: int) -> int:
                     if completed:
                         completed_squares.append(candidate)
 
-                if forked_square:
-                    candidate_squares.append(forked_square)
+                    if forked_square:
+                        forked_squares.append(forked_square)
+
+                candidate_squares.extend(forked_squares)
 
                 # last row and column can't form new squares but can finish old ones
                 candidates_allowed = y != len(lines) - 1 and x != len(line) - 1
