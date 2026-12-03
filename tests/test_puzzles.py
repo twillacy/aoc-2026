@@ -45,17 +45,14 @@ def test_examples(code, examples, test_data):
     puzzle_examples: list[dict[str, Any]] = examples[code]
     for example in puzzle_examples:
         input_data = example["input"]
+        summary = input_data
 
         if input_data.endswith(".txt"):
+            summary = f"(from file: {input_data})"
             # treat as a path to additional data
             input_path = test_data / input_data
             with open(input_path, "r") as input_file:
                 input_data = input_file.read()
-
-        if "\n" in input_data:
-            summary = "..."
-        else:
-            summary = input_data
 
         expected_answer = example["answer"]
         print(
