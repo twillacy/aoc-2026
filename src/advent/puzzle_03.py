@@ -17,7 +17,9 @@ class Square:
     right: int | None
 
     def __str__(self) -> str:
-        return f"Square(uuid={self.uuid.hex[:8]}, top_left={self.top_left}, top_right={self.top_right}, bottom_left={self.bottom_left}, bottom_right={self.bottom_right})"
+        # compensate for the off-by-1 size here for readability
+        size = self.size + 1 if self.size else None
+        return f"Square(uuid={self.uuid.hex[:8]}, top_left={self.top_left}, top_right={self.top_right}, bottom_left={self.bottom_left}, bottom_right={self.bottom_right}, size={size})"
 
     def __init__(
         self,
@@ -27,6 +29,7 @@ class Square:
         bottom_right: Coordinate | None = None,
     ):
         self.uuid = uuid.uuid1()
+        self.size = None
 
         # we're going to scan top-to-bottom left-to-right, all squares are going to begin with a candidate here
         self.top_left = top_left
