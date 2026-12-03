@@ -80,6 +80,7 @@ class Square:
 
         Also returns whether the current square was completed.
         """
+        print(f"Checking coordinate {coordinate} against {self}")
         # scanning order demands that top_right will be next to form
         # that also means it defines the edge length of this square!
         if coordinate[0] > self.left and coordinate[1] == self.top:
@@ -88,16 +89,19 @@ class Square:
                 self.right = coordinate[0]
                 # off-by-1 on purpose to make computations easier, only equality matters anyway
                 self.size = self.right - self.left
+                print("Assigned top_right, leaving")
                 return None, False
             else:
                 # we can't add it to the current square but it's a viable pairing, fork!
+                print("Forked on top_right, leaving with new instance")
                 return type(self)(top_left=self.top_left, top_right=coordinate), False
 
         # bottom_left must be next to form
-        if coordinate[0] == self.left and coordinate[1] < self.top:
+        if coordinate[0] == self.left and coordinate[1] > self.top:
             # deliberate off-by-1, see above
             height = coordinate[1] - self.top
             if height != self.size:
+                print("Height not match size, leaving")
                 return None, False
 
             # don't need to deal with forking for any corner other than top_right,
@@ -106,17 +110,21 @@ class Square:
             # so now there's only one of this candidate and we're just populating it.
             self.bottom_left = coordinate
             self.bottom = coordinate[1]
+            print("Assigned bottom_left, leaving")
             return None, False
 
         # can only proceed further once all edges are defined
         if not (self.bottom is not None) and (self.right is not None):
+            print("Not all edges defined, leaving")
             return None, False
 
         # bottom_right must be last and always completes the square
         if coordinate[0] == self.right and coordinate[1] == self.bottom:
             self.bottom_right = coordinate
+            print("Assigned bottom right, leaving with completion")
             return None, True
 
+        print("Escape hatch, leaving")
         return None, False
 
 
