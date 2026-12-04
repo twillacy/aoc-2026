@@ -29,7 +29,13 @@ def partition(string: str, size: int, pad: bool = True) -> Generator[str]:
 def main(input_data: str, sub_puzzle: int) -> int:
     total_instructions = 0
 
-    for barcode in input_data.splitlines():
+    barcodes = input_data.splitlines()
+
+    if sub_puzzle == 2:
+        # mega barcode!
+        barcodes = ["".join(barcodes)]
+
+    for barcode in barcodes:
         # ok real quick, check if it's an instant win with only one character
         unique = set(barcode)
         if len(unique) == 1:
