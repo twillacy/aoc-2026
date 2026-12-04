@@ -26,6 +26,7 @@
     { "input": "examples/day_03/3.1.10.txt", "answer": 30 }
   ],
   "4.1": [
+    { "input": "rgbrgbrgbr", "answer": 3 },
     { "input": "o??v???y", "answer": 5 },
     { "input": "??bg?v??", "answer": 4 },
     { "input": "??b?????", "answer": 1 },
