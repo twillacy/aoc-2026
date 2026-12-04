@@ -63,6 +63,8 @@ def main(input_data: str, sub_puzzle: int) -> int:
                 logger.debug("Bailing out on worst-case escape hatch: %s", barcode)
                 break
 
+            logger.debug("fragments: %s, transposed; %s", fragments, transposed)
+
             # we'll early-exit any time we prove this substring can't solve it
             solved = True
             # has no bearing on the answer but it would be nice to know what the solved substring was
@@ -113,7 +115,5 @@ def main(input_data: str, sub_puzzle: int) -> int:
                 )
                 total_instructions += fragment_size
                 break
-
-            logger.debug("fragments: %s, transposed; %s", fragments, transposed)
 
     return total_instructions

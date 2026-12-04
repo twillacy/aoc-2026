@@ -11,7 +11,8 @@ from tests.constants import ALL_PUZZLE_CODES
 
 logger = logging.getLogger(LOGGER_NAME)
 # always debug level in tests
-logger.setLevel(logging.DEBUG)
+DEFAULT_LOGLEVEL = logging.DEBUG
+logger.setLevel(DEFAULT_LOGLEVEL)
 
 
 @pytest.fixture
@@ -45,6 +46,10 @@ def test_puzzles(code, answers):
     if answer_and_options.get("suppress"):
         # ie. no debug output because this puzzle runner is too noisy
         logger.setLevel(logging.INFO)
+    else:
+        # set it back afterwards, otherwise other runners are stuck at the wrong level
+        # TODO should i be doing something better than this?
+        logger.setLevel(DEFAULT_LOGLEVEL)
 
     logger.info(f"Running puzzle {code}, expecting answer: {expected_answer}")
     assert main.run_puzzle(code) == expected_answer
