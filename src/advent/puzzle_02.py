@@ -55,5 +55,4 @@ def main(input_data: str, sub_puzzle: int) -> int:
 
         distance += delta
 
-    print(f"Answer: {distance}")
     return distance

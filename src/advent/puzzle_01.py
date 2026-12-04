@@ -35,5 +35,4 @@ def main(input_data: str, sub_puzzle: int) -> int:
         print(f"n {descriptor} common item ID: {id}, with {count} occurrences")
         result *= id
 
-    print(f"Answer: {result}")
     return result

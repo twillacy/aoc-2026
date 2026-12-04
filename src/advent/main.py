@@ -1,6 +1,11 @@
 import argparse
 import importlib
+import logging
 from pathlib import Path
+
+from advent import LOGGER_NAME
+
+logger = logging.getLogger(LOGGER_NAME)
 
 
 def load_input_data(puzzle_code: str) -> str:
@@ -60,7 +65,8 @@ def main():
     else:
         override_data = None
 
-    run_puzzle(args.puzzle_code, data_override=override_data)
+    answer = run_puzzle(args.puzzle_code, data_override=override_data)
+    logger.info(f"Answer: {answer}")
 
 
 if __name__ == "__main__":

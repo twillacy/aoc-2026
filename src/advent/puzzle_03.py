@@ -194,6 +194,4 @@ def main(input_data: str, sub_puzzle: int) -> int:
         f"completed ({len(completed_squares)}): {[str(square) for square in completed_squares]}"
     )
 
-    answer = len(completed_squares)
-    logger.info(f"Answer: {answer}")
-    return answer
+    return len(completed_squares)

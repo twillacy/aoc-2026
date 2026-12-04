@@ -68,5 +68,7 @@ def test_examples(code, examples, test_data):
         logger.info(
             f"Running puzzle {code} with example input {summary}, expecting result: {expected_answer}"
         )
-        assert main.run_puzzle(code, data_override=input_data) == expected_answer
+        answer = main.run_puzzle(code, data_override=input_data)
+        logger.info("Answer: %s", answer)
+        assert answer == expected_answer
         logger.info("Success!")
