@@ -38,7 +38,10 @@ def examples(test_data):
 
 @pytest.mark.parametrize("code", ALL_PUZZLE_CODES)
 def test_puzzles(code, answers):
-    answer_and_options = answers[code]
+    try:
+        answer_and_options = answers[code]
+    except KeyError:
+        pytest.skip("Answer for this puzzle not yet known, can't test")
     expected_answer = answer_and_options["answer"]
     if expected_answer == "":
         pytest.skip("Answer not known yet, can't test!")
