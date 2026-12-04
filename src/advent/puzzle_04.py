@@ -30,6 +30,13 @@ def main(input_data: str, sub_puzzle: int) -> int:
     total_instructions = 0
 
     for barcode in input_data.splitlines():
+        # ok real quick, check if it's an instant win with only one character
+        unique = set(barcode)
+        if len(unique) == 1:
+            total_instructions += 1
+            logger.debug("insta-win due to single-character barcode: %s", barcode)
+            continue
+
         for i in range(len(barcode)):
             fragment_size = i + 1
             logger.debug("fragment_size: %i", fragment_size)
