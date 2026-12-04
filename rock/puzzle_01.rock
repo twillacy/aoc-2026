@@ -4,4 +4,11 @@ Shout pieces
 For piece in pieces
 Build the grudges at piece up
 End
-Shout the grudges
+
+For every antagonism and severity of the grudges
+Cast the antagonism with 10
+Let the complaint at 0 be the antagonism
+Let the complaint at 1 be the severity
+Unite the complaint into the cry with ": "
+Scream it
+End
