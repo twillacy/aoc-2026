@@ -25,6 +25,16 @@
     { "input": "examples/day_03/3.1.09.txt", "answer": 5 },
     { "input": "examples/day_03/3.1.10.txt", "answer": 30 }
   ],
+  "3.2": [
+    { "input": "examples/day_03/3.2.01.txt", "answer": 1 },
+    { "input": "examples/day_03/3.2.02.txt", "answer": 1 },
+    { "input": "examples/day_03/3.2.03.txt", "answer": 1 },
+    { "input": "examples/day_03/3.2.04.txt", "answer": 1 },
+    { "input": "examples/day_03/3.2.05.txt", "answer": 6 },
+    { "input": "examples/day_03/3.2.06.txt", "answer": 6 },
+    { "input": "examples/day_03/3.2.07.txt", "answer": 5 },
+    { "input": "examples/day_03/3.2.08.txt", "answer": 196 }
+  ],
   "4.1": [
     { "input": "rgbrgbrgbr", "answer": 3 },
     { "input": "o??v???y", "answer": 5 },
