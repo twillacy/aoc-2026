@@ -2,5 +2,6 @@ The chain is "57,57,55,57,76,78,57,45,43,78,43,76,43,78,57,45,57,76,43,43,76"
 Shatter the chain into pieces with ","
 Shout pieces
 For piece in pieces
-Shout piece
+Build the grudges at piece up
 End
+Shout the grudges
