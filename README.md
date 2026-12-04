@@ -4,6 +4,14 @@ My solutions to Advent of Code 2026.
 
 https://adventofcode.com/
 
+# Dependencies
+
+The main puzzle set is run in Python via [uv](https://docs.astral.sh/uv/).
+
+I use [just](https://github.com/casey/just) as a command runner to simplify remembering commands for things.
+
+Some novelty solves of certain puzzles are implemented in the [Rockstar programming language](https://codewithrockstar.com/) (see below).
+
 # Usage
 
 ## Main puzzle runner
