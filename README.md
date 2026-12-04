@@ -1,0 +1,50 @@
+# What's this?
+
+My solutions to Advent of Code 2026.
+
+https://adventofcode.com/
+
+# Usage
+
+## Main puzzle runner
+
+Run a single puzzle with its canonical input:
+```
+just run 3.1
+```
+
+Run a single puzzle with custom data for testing:
+```
+just run 3.1 tests\test_data\examples\day_03\3.1.01.txt
+```
+
+## Tests
+
+Run all tests:
+```
+just test
+```
+
+Run a specific test:
+```
+just test tests/test_puzzles.py::test_examples[3.2]
+```
+
+## Rockstar
+
+In which I try to re-solve some puzzles with the [Rockstar programming language](https://codewithrockstar.com/). 
+
+So far I've only done the day 1 example in this manner, I need to set up some Python harness that will pass the full puzzle data in for me.
+
+Note also the input format is different (comma-separated not newline-separated). That's just for my convenience while developing, I'll bring that back around to standard format once the above is done.
+
+```
+rockstar .\rock\puzzle_01.rock 57,57,55,57,76,78,57,45,43,78,43,76,43,78,57,45,57,76,43,43,76
+186276
+```
+
+The rockstar version these are written against is:
+```
+rockstar --version
+v2.0.51
+```
