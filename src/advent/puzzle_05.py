@@ -47,6 +47,9 @@ class Append(Button):
     def can_start(self) -> bool:
         return self.number > 0
 
+    def apply(self, value: int) -> int:
+        return int(str(value) + str(self.number))
+
 
 class Multiply(Button):
     # [*A]
@@ -70,6 +73,9 @@ class Multiply(Button):
     def can_start(self) -> bool:
         return False
 
+    def apply(self, value: int) -> int:
+        return value * self.number
+
 
 class Divide(Button):
     # [/A]
@@ -92,6 +98,9 @@ class Divide(Button):
 
     def can_start(self) -> bool:
         return False
+
+    def apply(self, value: int) -> int:
+        return value // self.number
 
 
 class Replace(Button):
@@ -121,6 +130,9 @@ class Replace(Button):
         # can only start if we can replace the 0 to anything else
         return self.from_number == 0 and self.to_number > 0
 
+    def apply(self, value: int) -> int:
+        return int(str(value).replace(str(self.from_number), str(self.to_number)))
+
 
 class Octal(Button):
     # [oct]
@@ -135,6 +147,9 @@ class Octal(Button):
     def can_start(self) -> bool:
         return False
 
+    def apply(self, value: int) -> int:
+        return int(str(oct(value))[2:])
+
 
 class Backspace(Button):
     # [bksp]
@@ -148,6 +163,12 @@ class Backspace(Button):
 
     def can_start(self) -> bool:
         return False
+
+    def apply(self, value: int) -> int:
+        result = str(value)[:-1]
+        if not result:
+            result = 0
+        return int(result)
 
 
 BUTTONS = (Append, Multiply, Divide, Replace, Octal, Backspace)
