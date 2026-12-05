@@ -63,6 +63,53 @@ squares: dict[str, SquareData] = {
     },
 }
 
+invalid_map_squares: dict[str, SquareData] = {
+    # clockwise winding, no rotation
+    "clockwise-straight": {
+        "corners": ((1, 0), (3, 0), (3, 2), (1, 2)),
+        "map": inspect.cleandoc("""
+            .#.#.
+            .....
+            .#...
+            .....
+            .....
+        """),
+    },
+    # clockwise winding, slight rotation
+    "clockwise-rotated": {
+        "corners": ((1, 0), (3, 1), (2, 3), (0, 2)),
+        "map": inspect.cleandoc("""
+            .#...
+            ...#.
+            #....
+            .....
+            .....
+        """),
+    },
+    # counterclockwise winding, slight rotation
+    "counterclockwise-rotated": {
+        "corners": ((2, 0), (0, 1), (1, 3), (3, 2)),
+        "map": inspect.cleandoc("""
+            ..#..
+            #....
+            ...#.
+            ..#..
+            .....
+        """),
+    },
+    # counterclockwise winding, 45 degree rotation (left corner is met first on the same row -> becomes counterclockwise)
+    "counterclockwise-45-deg": {
+        "corners": ((2, 0), (0, 2), (2, 4), (4, 2)),
+        "map": inspect.cleandoc("""
+            .....
+            .....
+            .....
+            .....
+            .....
+        """),
+    },
+}
+
 
 @pytest.mark.parametrize("data_key", squares.keys())
 def test_square2(data_key):
@@ -92,3 +139,20 @@ def test_square2_with_map(data_key):
     assert square.fourth_corner == fourth
 
     assert square.valid
+
+
+@pytest.mark.parametrize("data_key", invalid_map_squares.keys())
+def test_square2_with_invalid_map(data_key):
+    data = invalid_map_squares[data_key]
+    map: Map = data["map"].splitlines()
+    corners = cast(Corners, data["corners"])
+    first, second, third, fourth = corners
+
+    square = Square2(first, second, map=map)
+
+    assert square.first_corner == first
+    assert square.second_corner == second
+    assert square.third_corner == third
+    assert square.fourth_corner == fourth
+
+    assert not square.valid
