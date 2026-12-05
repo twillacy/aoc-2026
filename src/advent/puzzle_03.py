@@ -159,9 +159,4 @@ def main(input_data: str, sub_puzzle: int) -> int:
                     # treating anchors separately to squares solves the duplication question, since each tile is visited exactly once and can only be registered once here
                     anchors.append(coordinate)
 
-    logger.debug(f"anchors ({len(anchors)}): {[str(anchor) for anchor in anchors]}")
-    logger.debug(
-        f"completed ({len(completed_squares)}): {[str(square) for square in completed_squares]}"
-    )
-
     return len(completed_squares)
