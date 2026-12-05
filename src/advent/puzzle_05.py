@@ -256,7 +256,9 @@ def main(input_data: str, sub_puzzle: int) -> int:
 
     START = 0
     results[START] = []
-    visited = set()
+    visited: set[int] = {
+        0,
+    }
 
     for button in starters:
         result = button.apply(START)
