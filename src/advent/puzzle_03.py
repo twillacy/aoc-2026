@@ -184,8 +184,6 @@ class Square2:
     def __init__(
         self, first: Coordinate, second: Coordinate, map: Map | None = None
     ) -> None:
-        logger.debug("Init Square2 from: %s, %s", first, second)
-
         self.map = map
 
         # Will always be the _topmost_ corner due to order of visiting. All other guarantees are off.
@@ -210,13 +208,11 @@ class Square2:
         #   ...2
         #   .3..
         self.clockwise = self.second_corner[0] > self.first_corner[0]
-        logger.debug("Clockwise: %s", self.clockwise)
 
         offset: tuple[int, int] = (
             self.second_corner[0] - self.first_corner[0],
             self.second_corner[1] - self.first_corner[1],
         )
-        logger.debug("Offset: %s", offset)
 
         if self.clockwise:
             signs = (-1, 1)
@@ -236,9 +232,6 @@ class Square2:
         )
 
         self.valid = self.validate()
-
-        logger.debug("Third corner: %s", self.third_corner)
-        logger.debug("Fourth corner: %s", self.fourth_corner)
 
     def corners(self) -> Corners:
         return (
