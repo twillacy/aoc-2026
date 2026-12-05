@@ -187,17 +187,24 @@ class Square2:
         )
         logger.debug("Offset: %s", offset)
 
+        if self.clockwise:
+            signs = (-1, 1)
+        else:
+            signs = (1, -1)
+
         self.third_corner: Coordinate = (
             # NOTE the transposition of offset, this is important as is its sign at each step
-            self.second_corner[0] - offset[1],
-            self.second_corner[1] + offset[0],
+            self.second_corner[0] + signs[0] * offset[1],
+            self.second_corner[1] + signs[1] * offset[0],
         )
-        logger.debug("Third corner: %s", self.third_corner)
-
         self.fourth_corner: Coordinate = (
+            # NOTE: interestingly the signs for the fourth corner are always negative in both winding orders
+            # (maybe it relates to how the X offset will be negative for counterclockwise winding order?)
             self.third_corner[0] - offset[0],
             self.third_corner[1] - offset[1],
         )
+
+        logger.debug("Third corner: %s", self.third_corner)
         logger.debug("Fourth corner: %s", self.fourth_corner)
 
 
