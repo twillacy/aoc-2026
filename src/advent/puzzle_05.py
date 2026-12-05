@@ -67,6 +67,9 @@ class Multiply(Button):
     def __init__(self, number: int):
         self.number = number
 
+    def can_start(self) -> bool:
+        return False
+
 
 class Divide(Button):
     # [/A]
@@ -86,6 +89,9 @@ class Divide(Button):
 
     def __init__(self, number: int):
         self.number = number
+
+    def can_start(self) -> bool:
+        return False
 
 
 class Replace(Button):
@@ -111,6 +117,10 @@ class Replace(Button):
         self.from_number = from_number
         self.to_number = to_number
 
+    def can_start(self) -> bool:
+        # can only start if we can replace the 0 to anything else
+        return self.from_number == 0 and self.to_number > 0
+
 
 class Octal(Button):
     # [oct]
@@ -122,6 +132,9 @@ class Octal(Button):
     def __str__(self) -> str:
         return "Octal()"
 
+    def can_start(self) -> bool:
+        return False
+
 
 class Backspace(Button):
     # [bksp]
@@ -132,6 +145,9 @@ class Backspace(Button):
 
     def __str__(self) -> str:
         return "Backspace()"
+
+    def can_start(self) -> bool:
+        return False
 
 
 BUTTONS = (Append, Multiply, Divide, Replace, Octal, Backspace)
@@ -148,10 +164,14 @@ def main(input_data: str, sub_puzzle: int) -> int:
     tokens = input_data.split(" ")
 
     buttons: list[Button] = []
+    starters: list[Button] = []
 
     while tokens:
         token = tokens.pop()
         if button := parse_button(token):
             buttons.append(button)
+            if button.can_start():
+                starters.append(button)
 
-    print([str(button) for button in buttons])
+    print("All buttons: " + ", ".join([str(button) for button in buttons]))
+    print("Valid starting points: " + ", ".join([str(button) for button in starters]))
