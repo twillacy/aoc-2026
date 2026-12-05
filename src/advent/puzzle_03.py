@@ -189,7 +189,7 @@ class Square2:
 
         self.third_corner: Coordinate = (
             # NOTE the transposition of offset, this is important as is its sign at each step
-            self.second_corner[0] + offset[1],
+            self.second_corner[0] - offset[1],
             self.second_corner[1] + offset[0],
         )
         logger.debug("Third corner: %s", self.third_corner)
