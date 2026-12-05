@@ -160,6 +160,23 @@ class Square2:
     def __str__(self) -> str:
         return f"Square(first={self.first_corner}, second={self.second_corner}, third={self.third_corner}, fourth={self.fourth_corner})"
 
+    def __hash__(self) -> int:
+        # we require a hash to prevent duplication of squares that share corners. firstly therefore, we need a good sorting over corners.
+        # let's try top-to-bottom, left-to-right? we don't have to worry about <=, >= because corners can't occupy the same space.
+        corners = list(self.corners())
+
+        # sorts are stable, sort Y then X to achieve our goals
+        #  https://docs.python.org/3/howto/sorting.html#sort-stability-and-complex-sorts
+        corners.sort(key=lambda x: x[1])
+        corners.sort(key=lambda x: x[0])
+
+        return hash(tuple(corners))
+
+    def __eq__(self, value: object) -> bool:
+        if type(value) is not type(self):
+            return False
+        return hash(self) == hash(value)
+
     def __init__(
         self, first: Coordinate, second: Coordinate, map: Map | None = None
     ) -> None:
@@ -244,7 +261,7 @@ class Square2:
 
 
 def main(input_data: str, sub_puzzle: int) -> int:
-    completed_squares: list[Square2] = []
+    completed_squares: set[Square2] = set()
 
     anchors: list[Coordinate] = []
 
@@ -258,7 +275,8 @@ def main(input_data: str, sub_puzzle: int) -> int:
                 for anchor in anchors:
                     possible_square = Square2(first=anchor, second=coordinate, map=map)
                     if possible_square.valid:
-                        completed_squares.append(possible_square)
+                        # use set and a suitably-designed hash so we never duplicate a square who touches the exact same 4 corners
+                        completed_squares.add(possible_square)
 
                 # last row and column can't form new squares but can finish old ones
                 candidates_allowed = y != len(map_row) - 1 and x != len(map_row) - 1

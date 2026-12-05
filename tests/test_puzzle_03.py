@@ -156,3 +156,13 @@ def test_square2_with_invalid_map(data_key):
     assert square.fourth_corner == fourth
 
     assert not square.valid
+
+
+def test_equality():
+    corners = squares["clockwise-rotated"]["corners"]
+
+    square_clockwise = Square2(first=corners[0], second=corners[1])
+    square_counterclockwise = Square2(first=corners[0], second=corners[3])
+
+    # different winding, same corners overall
+    assert square_clockwise == square_counterclockwise
