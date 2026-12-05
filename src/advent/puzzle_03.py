@@ -157,6 +157,9 @@ class Square:
 
 
 class Square2:
+    def __str__(self) -> str:
+        return f"Square(first={self.first_corner}, second={self.second_corner}, third={self.third_corner}, fourth={self.fourth_corner})"
+
     def __init__(
         self, first: Coordinate, second: Coordinate, map: Map | None = None
     ) -> None:
