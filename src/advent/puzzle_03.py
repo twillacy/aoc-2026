@@ -267,12 +267,21 @@ def main(input_data: str, sub_puzzle: int) -> int:
 
     map = input_data.splitlines()
 
+    if sub_puzzle == 2:
+        allow_rotation = True
+    else:
+        allow_rotation = False
+
     for y, map_row in enumerate(map):
         for x, tile in enumerate(map_row):
             if tile == TREE:
                 coordinate = (x, y)
 
                 for anchor in anchors:
+                    if not allow_rotation and (coordinate[1] != anchor[1]):
+                        # starting coords must be on the same row if we are doing non-rotated squares
+                        continue
+
                     possible_square = Square2(first=anchor, second=coordinate, map=map)
                     if possible_square.valid:
                         # use set and a suitably-designed hash so we never duplicate a square who touches the exact same 4 corners
