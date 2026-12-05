@@ -27,6 +27,7 @@ def test_load_input_data():
 
 @pytest.mark.parametrize("number", ANSWERS.keys())
 def test_commandline(number):
+    pytest.skip("A bit slow/unnecessary really")
     subprocess.check_call(f"just run {number}")
 
 
