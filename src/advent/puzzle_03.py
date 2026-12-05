@@ -245,16 +245,29 @@ class Square2:
         if not self.map:
             return False
 
-        valid = True
         for corner in self.corners():
-            try:
-                if self.map[corner[1]][corner[0]] != TREE:
-                    return False
-            except IndexError:
-                # out-of-bounds access of map, invalid for certain
+            x, y = corner
+
+            if x < 0 or y < 0:
+                # list is too forgiving about negative indexes as long as they aren't more than one length of the list :(
+                # hence manual implementation of bounds checking.
+                # TODO could alternatively make a custom list class that refuses out-of-bounds, seemed like more work when I looked though
                 return False
 
-        return valid
+            if y >= len(self.map):
+                # out of bounds
+                return False
+
+            map_row = self.map[y]
+
+            if x >= len(map_row):
+                return False
+
+            tile = map_row[x]
+            if tile != TREE:
+                return False
+
+        return True
 
 
 def main(input_data: str, sub_puzzle: int) -> int:
