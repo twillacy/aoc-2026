@@ -8,6 +8,10 @@ logger = logging.getLogger(LOGGER_NAME)
 
 Map = list[str]
 Coordinate = tuple[int, int]
+Corners = tuple[Coordinate, Coordinate, Coordinate, Coordinate]
+
+TREE = "#"
+NO_TREE = "."
 
 
 class Square:
@@ -157,6 +161,9 @@ class Square2:
         self, first: Coordinate, second: Coordinate, map: Map | None = None
     ) -> None:
         logger.debug("Init Square2 from: %s, %s", first, second)
+
+        self.map = map
+
         # Will always be the _topmost_ corner due to order of visiting. All other guarantees are off.
         self.first_corner: Coordinate = first
 
@@ -204,8 +211,29 @@ class Square2:
             self.third_corner[1] - offset[1],
         )
 
+        self.valid = self.validate()
+
         logger.debug("Third corner: %s", self.third_corner)
         logger.debug("Fourth corner: %s", self.fourth_corner)
+
+    def corners(self) -> Corners:
+        return (
+            self.first_corner,
+            self.second_corner,
+            self.third_corner,
+            self.fourth_corner,
+        )
+
+    def validate(self) -> bool:
+        if not self.map:
+            return False
+
+        valid = True
+        for corner in self.corners():
+            if self.map[corner[1]][corner[0]] != TREE:
+                return False
+
+        return valid
 
 
 def main(input_data: str, sub_puzzle: int) -> int:
@@ -218,7 +246,7 @@ def main(input_data: str, sub_puzzle: int) -> int:
 
     for y, map_row in enumerate(map):
         for x, tile in enumerate(map_row):
-            if tile == "#":
+            if tile == TREE:
                 coordinate = (x, y)
 
                 # two squares at different anchors could both fork from the same coordinate, as long as it's to the right of both of them

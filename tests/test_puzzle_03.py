@@ -1,29 +1,73 @@
+import inspect
 import logging
+from typing import cast, TypedDict
 
 import pytest
 
 from advent import LOGGER_NAME
-from advent.puzzle_03 import Coordinate, Square2
+from advent.puzzle_03 import Corners, Map, Square2
 
 logger = logging.getLogger(LOGGER_NAME)
 logger.setLevel(logging.DEBUG)
 
 
-squares: dict[str, tuple[Coordinate, Coordinate, Coordinate, Coordinate]] = {
+class SquareData(TypedDict):
+    corners: Corners
+    map: str
+
+
+squares: dict[str, SquareData] = {
     # clockwise winding, no rotation
-    "clockwise-straight": ((1, 0), (3, 0), (3, 2), (1, 2)),
+    "clockwise-straight": {
+        "corners": ((1, 0), (3, 0), (3, 2), (1, 2)),
+        "map": inspect.cleandoc("""
+            .#.#.
+            .....
+            .#.#.
+            .....
+            .....
+        """),
+    },
     # clockwise winding, slight rotation
-    "clockwise-rotated": ((1, 0), (3, 1), (2, 3), (0, 2)),
+    "clockwise-rotated": {
+        "corners": ((1, 0), (3, 1), (2, 3), (0, 2)),
+        "map": inspect.cleandoc("""
+            .#...
+            ...#.
+            #....
+            ..#..
+            .....
+        """),
+    },
     # counterclockwise winding, slight rotation
-    "counterclockwise-rotated": ((2, 0), (0, 1), (1, 3), (3, 2)),
+    "counterclockwise-rotated": {
+        "corners": ((2, 0), (0, 1), (1, 3), (3, 2)),
+        "map": inspect.cleandoc("""
+            ..#..
+            #....
+            ...#.
+            .#...
+            .....
+        """),
+    },
     # counterclockwise winding, 45 degree rotation (left corner is met first on the same row -> becomes counterclockwise)
-    "counterclockwise-45-deg": ((2, 0), (0, 2), (2, 4), (4, 2)),
+    "counterclockwise-45-deg": {
+        "corners": ((2, 0), (0, 2), (2, 4), (4, 2)),
+        "map": inspect.cleandoc("""
+            ..#..
+            .....
+            #...#
+            .....
+            ..#..
+        """),
+    },
 }
 
 
 @pytest.mark.parametrize("data_key", squares.keys())
 def test_square2(data_key):
-    first, second, third, fourth = squares[data_key]
+    data = squares[data_key]
+    first, second, third, fourth = data["corners"]
 
     square = Square2(first, second)
 
@@ -31,3 +75,20 @@ def test_square2(data_key):
     assert square.second_corner == second
     assert square.third_corner == third
     assert square.fourth_corner == fourth
+
+
+@pytest.mark.parametrize("data_key", squares.keys())
+def test_square2_with_map(data_key):
+    data = squares[data_key]
+    map: Map = data["map"].splitlines()
+    corners = cast(Corners, data["corners"])
+    first, second, third, fourth = corners
+
+    square = Square2(first, second, map=map)
+
+    assert square.first_corner == first
+    assert square.second_corner == second
+    assert square.third_corner == third
+    assert square.fourth_corner == fourth
+
+    assert square.valid
