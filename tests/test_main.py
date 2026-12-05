@@ -3,7 +3,7 @@ import subprocess
 import pytest
 
 from advent import main
-from tests import ANSWERS
+# from tests import ANSWERS
 
 
 @pytest.mark.parametrize(
@@ -25,10 +25,10 @@ def test_load_input_data():
     assert type(input_data) is str
 
 
-@pytest.mark.parametrize("number", ANSWERS.keys())
-def test_commandline(number):
-    pytest.skip("A bit slow/unnecessary really")
-    subprocess.check_call(f"just run {number}")
+# @pytest.mark.parametrize("number", ANSWERS.keys())
+# def test_commandline(number):
+#     pytest.skip("A bit slow/unnecessary really")
+#     subprocess.check_call(f"just run {number}")
 
 
 def test_commandline_fails():
