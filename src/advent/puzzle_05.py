@@ -6,6 +6,8 @@ from advent import LOGGER_NAME
 
 logger = logging.getLogger(LOGGER_NAME)
 
+MAX_DIGITS = 4
+
 
 class Button:
     button_regex: str = ""
@@ -53,7 +55,10 @@ class Append(Button):
         return self.number > 0
 
     def apply(self, value: int) -> int:
-        return int(str(value) + str(self.number))
+        new_value = int(str(value) + str(self.number))
+        if len(str(new_value)) > MAX_DIGITS:
+            return value
+        return new_value
 
 
 class Multiply(Button):
@@ -79,7 +84,10 @@ class Multiply(Button):
         return False
 
     def apply(self, value: int) -> int:
-        return value * self.number
+        new_value = value * self.number
+        if len(str(new_value)) > MAX_DIGITS:
+            return value
+        return new_value
 
 
 class Divide(Button):
@@ -105,7 +113,10 @@ class Divide(Button):
         return False
 
     def apply(self, value: int) -> int:
-        return value // self.number
+        new_value = value // self.number
+        if len(str(new_value)) > MAX_DIGITS:
+            return value
+        return new_value
 
 
 class Replace(Button):
@@ -136,7 +147,10 @@ class Replace(Button):
         return self.from_number == 0 and self.to_number > 0
 
     def apply(self, value: int) -> int:
-        return int(str(value).replace(str(self.from_number), str(self.to_number)))
+        new_value = int(str(value).replace(str(self.from_number), str(self.to_number)))
+        if len(str(new_value)) > MAX_DIGITS:
+            return value
+        return new_value
 
 
 class Octal(Button):
@@ -153,7 +167,10 @@ class Octal(Button):
         return False
 
     def apply(self, value: int) -> int:
-        return int(str(oct(value))[2:])
+        new_value = int(str(oct(value))[2:])
+        if len(str(new_value)) > MAX_DIGITS:
+            return value
+        return new_value
 
 
 class Backspace(Button):
@@ -177,7 +194,6 @@ class Backspace(Button):
 
 
 BUTTONS = (Append, Multiply, Divide, Replace, Octal, Backspace)
-MAX_DEPTH = 3
 
 
 def parse_button(string: str) -> Button | None:
@@ -192,13 +208,17 @@ def walk_buttons(
     results: dict[int, list[Button]],
     visited: set[int],
     depth: int,
+    max_depth: int | None,
 ):
-    if depth > MAX_DEPTH:
-        return
+    if max_depth is not None:
+        if depth > max_depth:
+            return
 
     to_add: list[tuple[int, Button]] = []
 
     for value, _buttons in results.items():
+        if value in visited:
+            continue
         for button in available_buttons:
             result = button.apply(value)
             if result not in results:
@@ -208,7 +228,10 @@ def walk_buttons(
     for result, button in to_add:
         results.setdefault(result, []).append(button)
 
-    walk_buttons(available_buttons, results, visited, depth + 1)
+    if len(visited) == len(results):
+        return
+
+    walk_buttons(available_buttons, results, visited, depth + 1, max_depth)
 
 
 def main(input_data: str, sub_puzzle: int) -> int:
@@ -218,6 +241,11 @@ def main(input_data: str, sub_puzzle: int) -> int:
     starters: list[Button] = []
 
     results: dict[int, list[Button]] = {}
+
+    if sub_puzzle == 2:
+        max_depth = None
+    else:
+        max_depth = 3
 
     while tokens:
         token = tokens.pop()
@@ -236,7 +264,7 @@ def main(input_data: str, sub_puzzle: int) -> int:
             results.setdefault(result, []).append(button)
 
     # depth 1 pre-cooked above
-    walk_buttons(buttons, results, visited, 2)
+    walk_buttons(buttons, results, visited, 2, max_depth)
 
     grand_total = 0
     for value in sorted(results):
