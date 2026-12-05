@@ -41,5 +41,6 @@
     { "input": "??bg?v??", "answer": 4 },
     { "input": "??b?????", "answer": 1 },
     { "input": "???", "answer": 1 }
-  ]
+  ],
+  "5.1": [{ "input": "[9] [*9] [/2] [1->9] [oct] [bksp]", "answer": 4268 }]
 }
