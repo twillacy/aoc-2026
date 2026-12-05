@@ -1,5 +1,10 @@
+import logging
 import re
 from typing import Self
+
+from advent import LOGGER_NAME
+
+logger = logging.getLogger(LOGGER_NAME)
 
 
 class Button:
@@ -172,6 +177,7 @@ class Backspace(Button):
 
 
 BUTTONS = (Append, Multiply, Divide, Replace, Octal, Backspace)
+MAX_DEPTH = 3
 
 
 def parse_button(string: str) -> Button | None:
@@ -181,11 +187,37 @@ def parse_button(string: str) -> Button | None:
     return None
 
 
+def walk_buttons(
+    available_buttons: list[Button],
+    results: dict[int, list[Button]],
+    visited: set[int],
+    depth: int,
+):
+    if depth > MAX_DEPTH:
+        return
+
+    to_add: list[tuple[int, Button]] = []
+
+    for value, _buttons in results.items():
+        for button in available_buttons:
+            result = button.apply(value)
+            if result not in results:
+                to_add.append((result, button))
+        visited.add(value)
+
+    for result, button in to_add:
+        results.setdefault(result, []).append(button)
+
+    walk_buttons(available_buttons, results, visited, depth + 1)
+
+
 def main(input_data: str, sub_puzzle: int) -> int:
     tokens = input_data.split(" ")
 
     buttons: list[Button] = []
     starters: list[Button] = []
+
+    results: dict[int, list[Button]] = {}
 
     while tokens:
         token = tokens.pop()
@@ -194,5 +226,22 @@ def main(input_data: str, sub_puzzle: int) -> int:
             if button.can_start():
                 starters.append(button)
 
-    print("All buttons: " + ", ".join([str(button) for button in buttons]))
-    print("Valid starting points: " + ", ".join([str(button) for button in starters]))
+    START = 0
+    results[START] = []
+    visited = set()
+
+    for button in starters:
+        result = button.apply(START)
+        if result not in results:
+            results.setdefault(result, []).append(button)
+
+    # depth 1 pre-cooked above
+    walk_buttons(buttons, results, visited, 2)
+
+    grand_total = 0
+    for value in sorted(results):
+        _buttons = results[value]
+        logger.debug("%i: (%s)", value, ", ".join([str(button) for button in _buttons]))
+        grand_total += value
+
+    return grand_total
