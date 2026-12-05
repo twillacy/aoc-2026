@@ -195,8 +195,8 @@ class Square2:
         logger.debug("Third corner: %s", self.third_corner)
 
         self.fourth_corner: Coordinate = (
-            self.second_corner[0] - offset[0],
-            self.second_corner[1] - offset[1],
+            self.third_corner[0] - offset[0],
+            self.third_corner[1] - offset[1],
         )
         logger.debug("Fourth corner: %s", self.fourth_corner)
 
