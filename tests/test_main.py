@@ -3,7 +3,7 @@ import subprocess
 import pytest
 
 from advent import main
-from tests.constants import ALL_PUZZLE_CODES
+from tests import ANSWERS
 
 
 @pytest.mark.parametrize(
@@ -25,7 +25,7 @@ def test_load_input_data():
     assert type(input_data) is str
 
 
-@pytest.mark.parametrize("number", ALL_PUZZLE_CODES)
+@pytest.mark.parametrize("number", ANSWERS.keys())
 def test_commandline(number):
     subprocess.check_call(f"just run {number}")
 
