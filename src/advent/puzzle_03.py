@@ -1,6 +1,4 @@
 import logging
-import uuid
-from typing import Self
 
 from advent import LOGGER_NAME
 
@@ -19,148 +17,6 @@ def str_to_map(input_data: str) -> Map:
 
 
 class Square:
-    size: int | None
-    top_left: Coordinate
-    top_right: Coordinate | None
-    bottom_left: Coordinate | None
-    bottom_right: Coordinate | None
-    top: int
-    bottom: int | None
-    left: int
-    right: int | None
-
-    def __str__(self) -> str:
-        # compensate for the off-by-1 size here for readability
-        size = self.size + 1 if self.size else None
-        return f"Square(uuid={self.uuid.hex[:8]}, top_left={self.top_left}, top_right={self.top_right}, bottom_left={self.bottom_left}, bottom_right={self.bottom_right}, size={size})"
-
-    def __init__(
-        self,
-        top_left: Coordinate,
-        top_right: Coordinate | None = None,
-        bottom_left: Coordinate | None = None,
-        bottom_right: Coordinate | None = None,
-    ):
-        self.uuid = uuid.uuid1()
-        self.size = None
-
-        # we're going to scan top-to-bottom left-to-right, all squares are going to begin with a candidate here
-        self.top_left = top_left
-        self.top = self.top_left[1]
-        self.left = self.top_left[0]
-
-        self.top_right = top_right
-        self.bottom_left = bottom_left
-        self.bottom_right = bottom_right
-
-        # validate edges
-        if top_left and bottom_left:
-            assert top_left[0] == bottom_left[0]
-        if top_right and bottom_right:
-            assert top_right[0] == bottom_right[0]
-        if top_left and top_right:
-            assert top_left[1] == top_right[1]
-        if bottom_left and bottom_right:
-            assert bottom_left[1] == bottom_right[1]
-
-        if bottom_left:
-            self.bottom = bottom_left[1]
-        elif bottom_right:
-            self.bottom = bottom_right[1]
-        else:
-            self.bottom = None
-
-        if top_right:
-            self.right = top_right[0]
-        elif bottom_right:
-            self.right = bottom_right[0]
-        else:
-            self.right = None
-
-        if self.right:
-            # starting a forked square, compute size
-            self.size = self.right - self.left
-
-        if self.bottom:
-            assert self.bottom - self.top == self.size
-
-    def is_complete(self) -> bool:
-        return (
-            bool(self.top_left)
-            and bool(self.top_right)
-            and bool(self.bottom_left)
-            and bool(self.bottom_right)
-        )
-
-    def try_add(self, coordinate: Coordinate) -> tuple[Self | None, bool]:
-        """Tries to add to this square.
-
-        If that isn't possible but the change represents a possible new square, returns that.
-
-        Also returns whether the current square was completed.
-        """
-        logger.debug(f"Checking coordinate {coordinate} against {self}")
-
-        if coordinate[0] < self.left:
-            logger.debug("Coordinate out-of-bounds to left, leaving")
-            return None, False
-
-        # scanning order demands that top_right will be next to form
-        # that also means it defines the edge length of this square!
-        if coordinate[0] > self.left and coordinate[1] == self.top:
-            if self.top_right is None:
-                self.top_right = coordinate
-                self.right = coordinate[0]
-                # off-by-1 on purpose to make computations easier, only equality matters anyway
-                self.size = self.right - self.left
-                logger.debug("Assigned top_right, leaving")
-                return None, False
-            else:
-                # we can't add it to the current square but it's a viable pairing, fork!
-                new_square = type(self)(top_left=self.top_left, top_right=coordinate)
-                logger.debug(
-                    f"Forked on top_right, leaving with new instance: {new_square}"
-                )
-                return new_square, False
-
-        if not self.top_right:
-            # if top_right hasn't formed by now the square is a dud
-            logger.debug("Can't proceed without top_right, leaving")
-            return None, False
-
-        # bottom_left must be next to form
-        if coordinate[0] == self.left and coordinate[1] > self.top:
-            # deliberate off-by-1, see above
-            height = coordinate[1] - self.top
-            if height != self.size:
-                logger.debug("Height not match size, leaving")
-                return None, False
-
-            # don't need to deal with forking for any corner other than top_right,
-            # because only one square of a given size can exist at the given top_left anchor.
-            # we already necessarily set the size of the given square with top_right,
-            # so now there's only one of this candidate and we're just populating it.
-            self.bottom_left = coordinate
-            self.bottom = coordinate[1]
-            logger.debug("Assigned bottom_left, leaving")
-            return None, False
-
-        # can only proceed further once all edges are defined
-        if not (self.bottom is not None) and (self.right is not None):
-            logger.debug("Not all edges defined, leaving")
-            return None, False
-
-        # bottom_right must be last and always completes the square
-        if coordinate[0] == self.right and coordinate[1] == self.bottom:
-            self.bottom_right = coordinate
-            logger.debug("Assigned bottom right, leaving with completion")
-            return None, True
-
-        logger.debug("Escape hatch, leaving")
-        return None, False
-
-
-class Square2:
     def __str__(self) -> str:
         return f"Square(first={self.first_corner}, second={self.second_corner}, third={self.third_corner}, fourth={self.fourth_corner})"
 
@@ -271,7 +127,7 @@ class Square2:
 
 
 def main(input_data: str, sub_puzzle: int) -> int:
-    completed_squares: set[Square2] = set()
+    completed_squares: set[Square] = set()
 
     anchors: list[Coordinate] = []
 
@@ -292,7 +148,7 @@ def main(input_data: str, sub_puzzle: int) -> int:
                         # starting coords must be on the same row if we are doing non-rotated squares
                         continue
 
-                    possible_square = Square2(first=anchor, second=coordinate, map=map)
+                    possible_square = Square(first=anchor, second=coordinate, map=map)
                     if possible_square.valid:
                         # use set and a suitably-designed hash so we never duplicate a square who touches the exact same 4 corners
                         completed_squares.add(possible_square)

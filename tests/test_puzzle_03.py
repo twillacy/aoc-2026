@@ -5,7 +5,7 @@ from typing import cast, TypedDict
 import pytest
 
 from advent import LOGGER_NAME
-from advent.puzzle_03 import Corners, Map, Square2, str_to_map
+from advent.puzzle_03 import Corners, Map, Square, str_to_map
 
 logger = logging.getLogger(LOGGER_NAME)
 logger.setLevel(logging.DEBUG)
@@ -128,11 +128,11 @@ invalid_map_squares: dict[str, SquareData] = {
 
 
 @pytest.mark.parametrize("data_key", squares.keys())
-def test_square2(data_key):
+def test_square(data_key):
     data = squares[data_key]
     first, second, third, fourth = data["corners"]
 
-    square = Square2(first, second)
+    square = Square(first, second)
 
     assert square.first_corner == first
     assert square.second_corner == second
@@ -141,13 +141,13 @@ def test_square2(data_key):
 
 
 @pytest.mark.parametrize("data_key", squares.keys())
-def test_square2_with_map(data_key):
+def test_square_with_map(data_key):
     data = squares[data_key]
     map: Map = data["map"]
     corners = cast(Corners, data["corners"])
     first, second, third, fourth = corners
 
-    square = Square2(first, second, map=map)
+    square = Square(first, second, map=map)
 
     assert square.first_corner == first
     assert square.second_corner == second
@@ -164,7 +164,7 @@ def test_square2_with_invalid_map(data_key):
     corners = cast(Corners, data["corners"])
     first, second, third, fourth = corners
 
-    square = Square2(first, second, map=map)
+    square = Square(first, second, map=map)
 
     assert square.first_corner == first
     assert square.second_corner == second
@@ -177,8 +177,8 @@ def test_square2_with_invalid_map(data_key):
 def test_equality():
     corners = squares["clockwise-rotated"]["corners"]
 
-    square_clockwise = Square2(first=corners[0], second=corners[1])
-    square_counterclockwise = Square2(first=corners[0], second=corners[3])
+    square_clockwise = Square(first=corners[0], second=corners[1])
+    square_counterclockwise = Square(first=corners[0], second=corners[3])
 
     # different winding, same corners overall
     assert square_clockwise == square_counterclockwise
