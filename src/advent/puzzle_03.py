@@ -230,15 +230,18 @@ class Square2:
 
         valid = True
         for corner in self.corners():
-            if self.map[corner[1]][corner[0]] != TREE:
+            try:
+                if self.map[corner[1]][corner[0]] != TREE:
+                    return False
+            except IndexError:
+                # out-of-bounds access of map, invalid for certain
                 return False
 
         return valid
 
 
 def main(input_data: str, sub_puzzle: int) -> int:
-    candidate_squares: list[Square] = []
-    completed_squares: list[Square] = []
+    completed_squares: list[Square2] = []
 
     anchors: list[Coordinate] = []
 
@@ -249,37 +252,18 @@ def main(input_data: str, sub_puzzle: int) -> int:
             if tile == TREE:
                 coordinate = (x, y)
 
-                # two squares at different anchors could both fork from the same coordinate, as long as it's to the right of both of them
-                forked_squares = []
-                # HOWEVER the same anchor can't be forked twice!
-                forked_anchors = set()
-
-                # check current candidates first before appending, so we don't check against the newly-spawned candidate
-                for candidate in candidate_squares:
-                    forked_square, completed = candidate.try_add(coordinate)
-                    if completed:
-                        completed_squares.append(candidate)
-
-                    if forked_square:
-                        anchor = candidate.top_left
-                        if anchor not in forked_anchors:
-                            forked_squares.append(forked_square)
-                        forked_anchors.add(candidate.top_left)
-
-                candidate_squares.extend(forked_squares)
+                for anchor in anchors:
+                    possible_square = Square2(first=anchor, second=coordinate, map=map)
+                    if possible_square.valid:
+                        completed_squares.append(possible_square)
 
                 # last row and column can't form new squares but can finish old ones
                 candidates_allowed = y != len(map_row) - 1 and x != len(map_row) - 1
                 if candidates_allowed:
                     # treating anchors separately to squares solves the duplication question, since each tile is visited exactly once and can only be registered once here
                     anchors.append(coordinate)
-                    new_candidate = Square(coordinate)
-                    logger.debug(f"Introducing new candidate square: {new_candidate}")
-                    candidate_squares.append(new_candidate)
 
-    logger.debug(
-        f"candidates ({len(candidate_squares)}): {[str(square) for square in candidate_squares]}"
-    )
+    logger.debug(f"anchors ({len(anchors)}): {[str(anchor) for anchor in anchors]}")
     logger.debug(
         f"completed ({len(completed_squares)}): {[str(square) for square in completed_squares]}"
     )
