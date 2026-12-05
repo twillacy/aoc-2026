@@ -6,6 +6,7 @@ from advent import LOGGER_NAME
 
 logger = logging.getLogger(LOGGER_NAME)
 
+Map = list[str]
 Coordinate = tuple[int, int]
 
 
@@ -155,9 +156,12 @@ def main(input_data: str, sub_puzzle: int) -> int:
     candidate_squares: list[Square] = []
     completed_squares: list[Square] = []
 
-    lines = input_data.splitlines()
-    for y, line in enumerate(lines):
-        for x, tile in enumerate(line):
+    anchors: list[Coordinate] = []
+
+    map = input_data.splitlines()
+
+    for y, map_row in enumerate(map):
+        for x, tile in enumerate(map_row):
             if tile == "#":
                 coordinate = (x, y)
 
@@ -181,8 +185,10 @@ def main(input_data: str, sub_puzzle: int) -> int:
                 candidate_squares.extend(forked_squares)
 
                 # last row and column can't form new squares but can finish old ones
-                candidates_allowed = y != len(lines) - 1 and x != len(line) - 1
+                candidates_allowed = y != len(map_row) - 1 and x != len(map_row) - 1
                 if candidates_allowed:
+                    # treating anchors separately to squares solves the duplication question, since each tile is visited exactly once and can only be registered once here
+                    anchors.append(coordinate)
                     new_candidate = Square(coordinate)
                     logger.debug(f"Introducing new candidate square: {new_candidate}")
                     candidate_squares.append(new_candidate)
