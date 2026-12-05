@@ -152,6 +152,55 @@ class Square:
         return None, False
 
 
+class Square2:
+    def __init__(
+        self, first: Coordinate, second: Coordinate, map: Map | None = None
+    ) -> None:
+        logger.debug("Init Square2 from: %s, %s", first, second)
+        # Will always be the _topmost_ corner due to order of visiting. All other guarantees are off.
+        self.first_corner: Coordinate = first
+
+        # Can't be above, could be on the same row or lower.
+        # If on the same row, must be to the right - if below, could be left or right.
+        # Can't be exactly below (ie. same column) - if so, there would be a different anchor we would've met first.
+        self.second_corner: Coordinate = second
+
+        # If the second corner is to the right, the winding order is clockwise. Otherwise it's counterclockwise.
+        # that tells us the possible location of the other corners:
+        #
+        # clockwise:
+        #   .1..
+        #   ...2
+        #   4...
+        #   ..3.
+        # counterclockwise:
+        #   ..1.
+        #   4...
+        #   ...2
+        #   .3..
+        self.clockwise = self.second_corner[0] > self.first_corner[0]
+        logger.debug("Clockwise: %s", self.clockwise)
+
+        offset: tuple[int, int] = (
+            self.second_corner[0] - self.first_corner[0],
+            self.second_corner[1] - self.first_corner[1],
+        )
+        logger.debug("Offset: %s", offset)
+
+        self.third_corner: Coordinate = (
+            # NOTE the transposition of offset, this is important as is its sign at each step
+            self.second_corner[0] + offset[1],
+            self.second_corner[1] + offset[0],
+        )
+        logger.debug("Third corner: %s", self.third_corner)
+
+        self.fourth_corner: Coordinate = (
+            self.second_corner[0] - offset[0],
+            self.second_corner[1] - offset[1],
+        )
+        logger.debug("Fourth corner: %s", self.fourth_corner)
+
+
 def main(input_data: str, sub_puzzle: int) -> int:
     candidate_squares: list[Square] = []
     completed_squares: list[Square] = []
