@@ -12,6 +12,30 @@ I use [just](https://github.com/casey/just) as a command runner to simplify reme
 
 Some novelty solves of certain puzzles are implemented in the [Rockstar programming language](https://codewithrockstar.com/) (see below).
 
+## Optional extras
+
+This repo uses [pre-commit](https://pre-commit.com/) to ensure consistent formatting and linting (using [ruff](https://docs.astral.sh/ruff/) for both)
+
+Install it using your preferred Python package manager. I used [pipx](https://pipx.pypa.io/stable/):
+```
+pipx install pre-commit
+```
+And then make sure to install the hooks by running this inside your clone:
+```
+pre-commit install
+```
+
+You can make sure all files are in good shape by running the hooks everywhere (but that shouldn't be necessary as all my commits run these hooks):
+```
+pre-commit run --all-files
+```
+
+The config is tested and working with:
+```
+pre-commit --version
+pre-commit 4.3.0
+```
+
 # Usage
 
 ## Main puzzle runner
