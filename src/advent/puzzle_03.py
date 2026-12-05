@@ -6,12 +6,16 @@ from advent import LOGGER_NAME
 
 logger = logging.getLogger(LOGGER_NAME)
 
-Map = list[str]
+Map = list[list[str]]
 Coordinate = tuple[int, int]
 Corners = tuple[Coordinate, Coordinate, Coordinate, Coordinate]
 
 TREE = "#"
 NO_TREE = "."
+
+
+def str_to_map(input_data: str) -> Map:
+    return [list(line) for line in input_data.splitlines()]
 
 
 class Square:
@@ -265,7 +269,7 @@ def main(input_data: str, sub_puzzle: int) -> int:
 
     anchors: list[Coordinate] = []
 
-    map = input_data.splitlines()
+    map: Map = str_to_map(input_data)
 
     if sub_puzzle == 2:
         allow_rotation = True

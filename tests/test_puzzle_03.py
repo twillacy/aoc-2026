@@ -5,7 +5,7 @@ from typing import cast, TypedDict
 import pytest
 
 from advent import LOGGER_NAME
-from advent.puzzle_03 import Corners, Map, Square2
+from advent.puzzle_03 import Corners, Map, Square2, str_to_map
 
 logger = logging.getLogger(LOGGER_NAME)
 logger.setLevel(logging.DEBUG)
@@ -13,53 +13,61 @@ logger.setLevel(logging.DEBUG)
 
 class SquareData(TypedDict):
     corners: Corners
-    map: str
+    map: Map
 
 
 squares: dict[str, SquareData] = {
     # clockwise winding, no rotation
     "clockwise-straight": {
         "corners": ((1, 0), (3, 0), (3, 2), (1, 2)),
-        "map": inspect.cleandoc("""
+        "map": str_to_map(
+            inspect.cleandoc("""
             .#.#.
             .....
             .#.#.
             .....
             .....
-        """),
+        """)
+        ),
     },
     # clockwise winding, slight rotation
     "clockwise-rotated": {
         "corners": ((1, 0), (3, 1), (2, 3), (0, 2)),
-        "map": inspect.cleandoc("""
+        "map": str_to_map(
+            inspect.cleandoc("""
             .#...
             ...#.
             #....
             ..#..
             .....
-        """),
+        """)
+        ),
     },
     # counterclockwise winding, slight rotation
     "counterclockwise-rotated": {
         "corners": ((2, 0), (0, 1), (1, 3), (3, 2)),
-        "map": inspect.cleandoc("""
+        "map": str_to_map(
+            inspect.cleandoc("""
             ..#..
             #....
             ...#.
             .#...
             .....
-        """),
+        """)
+        ),
     },
     # counterclockwise winding, 45 degree rotation (left corner is met first on the same row -> becomes counterclockwise)
     "counterclockwise-45-deg": {
         "corners": ((2, 0), (0, 2), (2, 4), (4, 2)),
-        "map": inspect.cleandoc("""
+        "map": str_to_map(
+            inspect.cleandoc("""
             ..#..
             .....
             #...#
             .....
             ..#..
-        """),
+        """)
+        ),
     },
 }
 
@@ -67,46 +75,54 @@ invalid_map_squares: dict[str, SquareData] = {
     # clockwise winding, no rotation
     "clockwise-straight": {
         "corners": ((1, 0), (3, 0), (3, 2), (1, 2)),
-        "map": inspect.cleandoc("""
+        "map": str_to_map(
+            inspect.cleandoc("""
             .#.#.
             .....
             .#...
             .....
             .....
-        """),
+        """)
+        ),
     },
     # clockwise winding, slight rotation
     "clockwise-rotated": {
         "corners": ((1, 0), (3, 1), (2, 3), (0, 2)),
-        "map": inspect.cleandoc("""
+        "map": str_to_map(
+            inspect.cleandoc("""
             .#...
             ...#.
             #....
             .....
             .....
-        """),
+        """)
+        ),
     },
     # counterclockwise winding, slight rotation
     "counterclockwise-rotated": {
         "corners": ((2, 0), (0, 1), (1, 3), (3, 2)),
-        "map": inspect.cleandoc("""
+        "map": str_to_map(
+            inspect.cleandoc("""
             ..#..
             #....
             ...#.
             ..#..
             .....
-        """),
+        """)
+        ),
     },
     # counterclockwise winding, 45 degree rotation (left corner is met first on the same row -> becomes counterclockwise)
     "counterclockwise-45-deg": {
         "corners": ((2, 0), (0, 2), (2, 4), (4, 2)),
-        "map": inspect.cleandoc("""
+        "map": str_to_map(
+            inspect.cleandoc("""
             .....
             .....
             .....
             .....
             .....
-        """),
+        """)
+        ),
     },
 }
 
@@ -127,7 +143,7 @@ def test_square2(data_key):
 @pytest.mark.parametrize("data_key", squares.keys())
 def test_square2_with_map(data_key):
     data = squares[data_key]
-    map: Map = data["map"].splitlines()
+    map: Map = data["map"]
     corners = cast(Corners, data["corners"])
     first, second, third, fourth = corners
 
@@ -144,7 +160,7 @@ def test_square2_with_map(data_key):
 @pytest.mark.parametrize("data_key", invalid_map_squares.keys())
 def test_square2_with_invalid_map(data_key):
     data = invalid_map_squares[data_key]
-    map: Map = data["map"].splitlines()
+    map: Map = data["map"]
     corners = cast(Corners, data["corners"])
     first, second, third, fourth = corners
 
@@ -166,3 +182,21 @@ def test_equality():
 
     # different winding, same corners overall
     assert square_clockwise == square_counterclockwise
+
+
+def test_str_to_map():
+    map = inspect.cleandoc("""
+        .#...
+        ...#.
+        #....
+        ..#..
+        .....
+    """)
+
+    assert str_to_map(map) == [
+        [".", "#", ".", ".", "."],
+        [".", ".", ".", "#", "."],
+        ["#", ".", ".", ".", "."],
+        [".", ".", "#", ".", "."],
+        [".", ".", ".", ".", "."],
+    ]
