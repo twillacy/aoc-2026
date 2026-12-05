@@ -16,7 +16,7 @@ Some novelty solves of certain puzzles are implemented in the [Rockstar programm
 
 ## Main puzzle runner
 
-Run a single puzzle with its canonical input:
+Run a single puzzle with its canonical input (puzzles are specified as `<day>.<part>`):
 ```
 just run 3.1
 ```
