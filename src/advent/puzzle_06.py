@@ -25,9 +25,9 @@ def main(input_data: str, sub_puzzle: int) -> int:
         if len(connections) == 2:
             corners.append(origin)
 
-    assert len(corners) == 4, (
-        "Puzzle said the grid would be square, there should be four corners!"
-    )
+    if len(corners) != 4:
+        logger.debug("Corners: %s", corners)
+        raise AssertionError
 
     distance_from_corner: dict[int, int] = {}
 

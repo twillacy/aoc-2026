@@ -44,5 +44,8 @@
   ],
   "5.1": [{ "input": "[9] [*9] [/2] [1->9] [oct] [bksp]", "answer": 4268 }],
   "5.2": [{ "input": "[9] [*9] [/2] [1->9] [oct] [bksp]", "answer": 35332647 }],
-  "6.1": [{ "input": "examples/day_06/6.1.01.txt", "answer": 6 }]
+  "6.1": [
+    { "input": "examples/day_06/6.1.01.txt", "answer": 6 },
+    { "input": "examples/day_06/custom-01.txt", "answer": 13 }
+  ]
 }
