@@ -55,8 +55,16 @@ def main():
         type=str,
         help="Optional file path to load test data from instead of the official input",
     )
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Enable debug logging",
+    )
 
     args = parser.parse_args()
+
+    if args.verbose:
+        logger.setLevel(logging.DEBUG)
 
     # TODO learn some better just-fu to have this be properly optional, oh welllll
     if args.override_path and args.override_path != "NONE":
