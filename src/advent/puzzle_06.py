@@ -1,5 +1,5 @@
 import logging
-from collections import defaultdict
+from collections import defaultdict, Counter
 
 from advent import LOGGER_NAME
 
@@ -18,12 +18,13 @@ def main(input_data: str, sub_puzzle: int) -> int:
         for connection in connections:
             connections_by_light[connection].add(origin)
 
-    corners: list[int] = []
+    points_by_connectivity: dict[int, list[int]] = defaultdict(list)
 
-    for origin in sorted(connections_by_light.keys()):
-        connections = connections_by_light[origin]
-        if len(connections) == 2:
-            corners.append(origin)
+    for point in sorted(connections_by_light.keys()):
+        connections = connections_by_light[point]
+        points_by_connectivity[len(connections)].append(point)
+
+    corners: list[int] = points_by_connectivity[2]
 
     if len(corners) != 4:
         logger.debug("Corners: %s", corners)
@@ -57,11 +58,31 @@ def main(input_data: str, sub_puzzle: int) -> int:
     furthest_distance = -1
     furthest_point = -1
 
+    distances = Counter()
+    points_by_distance: dict[int, list[int]] = defaultdict(list)
+
     for point in sorted(distance_from_corner):
         distance = distance_from_corner[point]
-        logger.debug("Point: %i, distance from corner: %i", point, distance)
+
+        # logger.debug("Point: %i, distance from corner: %i", point, distance)
+        distances[distance] += 1
+        points_by_distance[distance].append(point)
+
         if distance > furthest_distance:
             furthest_distance = distance
             furthest_point = point
+
+    for distance in sorted(distances):
+        # count = distances[distance]
+        points = points_by_distance[distance]
+        # logger.debug("# of points at distance %i: %i", distance, count)
+        logger.debug("Points at distance %i: %s", distance, points)
+    for connectivity in sorted(points_by_connectivity):
+        points = points_by_connectivity[connectivity]
+        logger.debug("# of points with connectivity %i: %i", connectivity, len(points))
+
+    edge_length = len(points_by_connectivity[3]) / 4 + 2
+    expected_total_points = edge_length * edge_length
+    assert len(connections_by_light) == expected_total_points
 
     return furthest_point
