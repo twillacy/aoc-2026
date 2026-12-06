@@ -44,3 +44,25 @@ And now converting that to the input schema:
 ```
 
 The above dataset pasted to `custom-01.txt`.
+
+Revisiting the above to consider distance-from-corner, and compare those results with my solver so far.
+```
+0--1--2--1--0
+|  |  |  |  |
+1--2--3--2--1
+|  |  |  |  |
+2--3--4--3--2
+|  |  |  |  |
+1--2--3--2--1
+|  |  |  |  |
+0--1--2--1--0
+```
+
+So the distances breakdown should look like:
+```
+0: 4
+1: 8
+2: 8
+3: 4
+4: 1
+```
