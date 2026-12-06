@@ -18,6 +18,7 @@ def main(input_data: str, sub_puzzle: int) -> int:
         for connection in connections:
             connections_by_light[connection].add(origin)
 
+    all_point_ids: set[int] = set(connections_by_light.keys())
     points_by_connectivity: dict[int, list[int]] = defaultdict(list)
 
     for point in sorted(connections_by_light.keys()):
@@ -54,6 +55,9 @@ def main(input_data: str, sub_puzzle: int) -> int:
                 if neighbour in processed:
                     continue
                 to_process.append((neighbour, distance + 1))
+
+        assert len(processed) == len(all_point_ids)
+        assert processed == all_point_ids
 
     furthest_distance = -1
     furthest_point = -1
