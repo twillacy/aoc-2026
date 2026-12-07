@@ -24,6 +24,36 @@ def draw_debug_graph(
     graph.view(cleanup=True)
 
 
+def flood_fill_distance(seeds: list[int], map: dict[int, set[int]]) -> dict[int, int]:
+    distance_from_seeds: dict[int, int] = {}
+
+    to_process: set[tuple[int, int]] = set([(seed, 0) for seed in seeds])
+    next_wave: set[tuple[int, int]] = set()
+    processed: set[int] = set()
+
+    while len(processed) < len(map):
+        # logger.debug("processed: %i, total: %i, wavefront size: %i", len(processed), len(connections_by_light), len(to_process))
+
+        while to_process:
+            point, distance = to_process.pop()
+
+            distance_from_seeds[point] = distance
+
+            processed.add(point)
+
+            for neighbour in map[point]:
+                if neighbour in processed:
+                    continue
+                next_wave.add((neighbour, distance + 1))
+
+        # search must be breadth-first to prevent incorrect results
+        # (due to depth-first taking funny paths and arriving at a node from the wrong direction/much longer path)
+        to_process = next_wave
+        next_wave = set()
+
+    return distance_from_seeds
+
+
 def main(input_data: str, sub_puzzle: int) -> int:
     connections_by_light: dict[int, set[int]] = defaultdict(set)
 
@@ -36,7 +66,6 @@ def main(input_data: str, sub_puzzle: int) -> int:
         for connection in connections:
             connections_by_light[connection].add(origin)
 
-    all_point_ids: set[int] = set(connections_by_light.keys())
     points_by_connectivity: dict[int, list[int]] = defaultdict(list)
 
     for point in sorted(connections_by_light.keys()):
@@ -49,36 +78,9 @@ def main(input_data: str, sub_puzzle: int) -> int:
         logger.debug("Corners: %s", corners)
         raise AssertionError
 
-    distance_from_corner: dict[int, int] = {}
-
     # because the corners are guaranteed to be equidistant we can solve them all at once.
     # if they weren't, we should do one-by-one and take the minimum distance.
-    to_process: set[tuple[int, int]] = set([(corner, 0) for corner in corners])
-    next_wave: set[tuple[int, int]] = set()
-    processed: set[int] = set()
-
-    while len(processed) < len(connections_by_light):
-        # logger.debug("processed: %i, total: %i, wavefront size: %i", len(processed), len(connections_by_light), len(to_process))
-
-        while to_process:
-            point, distance = to_process.pop()
-
-            distance_from_corner[point] = distance
-
-            processed.add(point)
-
-            for neighbour in connections_by_light[point]:
-                if neighbour in processed:
-                    continue
-                next_wave.add((neighbour, distance + 1))
-
-        # search must be breadth-first to prevent incorrect results
-        # (due to depth-first taking funny paths and arriving at a node from the wrong direction/much longer path)
-        to_process = next_wave
-        next_wave = set()
-
-    assert len(processed) == len(all_point_ids)
-    assert processed == all_point_ids
+    distance_from_corner = flood_fill_distance(seeds=corners, map=connections_by_light)
 
     furthest_distance = -1
     furthest_point = -1
