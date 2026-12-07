@@ -8,8 +8,12 @@ from advent import LOGGER_NAME
 logger = logging.getLogger(LOGGER_NAME)
 
 
+def get_puzzle_data_directory() -> Path:
+    return (Path(__file__).parent.parent.parent / "puzzle_inputs").absolute()
+
+
 def load_input_data(puzzle_code: str) -> str:
-    input_path = Path(f"./puzzle_inputs/puzzle_{puzzle_code}.txt").absolute()
+    input_path = get_puzzle_data_directory() / f"puzzle_{puzzle_code}.txt"
 
     with open(input_path, "r") as input_file:
         input_data = input_file.read()
