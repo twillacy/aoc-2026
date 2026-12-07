@@ -109,17 +109,36 @@ def points_on_taxicab_isosurface(
         return
 
     # so we know when we're done
-    first_point: Coordinate = (0, distance)
+    first_point: Coordinate = (center[0], center[1] + distance)
     current_point = first_point
     # clockwise direction
     increment: tuple[int, int] = (1, -1)
 
-    assert taxicab_distance(current_point, center) == distance
+    test_distance = taxicab_distance(current_point, center)
+    if test_distance != distance:
+        logger.error(
+            "generated invalid point! center: %s, distance %i, generated invalid point %s with invalid distance %i",
+            center,
+            distance,
+            current_point,
+            test_distance,
+        )
+        raise AssertionError
     yield current_point
     current_point = add_coordinate(current_point, increment)
 
     while current_point != first_point:
-        assert taxicab_distance(current_point, center) == distance
+        test_distance = taxicab_distance(current_point, center)
+        if test_distance != distance:
+            logger.error(
+                "generated invalid point! center: %s, distance %i, generated invalid point %s with invalid distance %i",
+                center,
+                distance,
+                current_point,
+                test_distance,
+            )
+            raise AssertionError
+
         yield current_point
         # direction changes: starting from top, we'll bounce at +X, -Y, -X -> home to +Y
         if current_point[0] == distance:
