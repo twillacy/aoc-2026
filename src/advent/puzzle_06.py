@@ -152,7 +152,9 @@ def points_on_taxicab_isosurface(
         current_point = add_coordinate(current_point, increment)
 
 
-def solve_point(distance_from_anchors: dict[Coordinate, int]):
+def get_candidate_points(
+    distance_from_anchors: dict[Coordinate, int],
+) -> list[Coordinate]:
     assert len(distance_from_anchors) >= 3, (
         "The problem is only solvable for 3 or more anchor points"
     )
@@ -170,6 +172,8 @@ def solve_point(distance_from_anchors: dict[Coordinate, int]):
     other_anchors = copy.deepcopy(distance_from_anchors)
     del other_anchors[closest_anchor]
 
+    candidates: list[Coordinate] = []
+
     for point in points_on_taxicab_isosurface(closest_anchor, closest_distance):
         logger.debug("Checking point on isosurface: %s", point)
 
@@ -186,13 +190,10 @@ def solve_point(distance_from_anchors: dict[Coordinate, int]):
                 all_satisfied = False
                 break
         if all_satisfied:
-            # this is the solution, only one point should be able to satisfy all isosurfaces!
-            # (I think... I didn't think too hard about len(anchors) > 3 because that isn't the question)
-            return point
+            # NOTE: previous assumption proven hugely wrong, the three isosurfaces can easily overlap for quite a long stretch.
+            candidates.append(point)
 
-    raise RuntimeError(
-        f"Failed to solve for point based on input: {distance_from_anchors}"
-    )
+    return candidates
 
 
 def main(input_data: str, sub_puzzle: int) -> int | str:
@@ -229,18 +230,26 @@ def main(input_data: str, sub_puzzle: int) -> int | str:
 
     if sub_puzzle == 2:
         coordinate_anchors, point_to_solve = load_supplement()
+        anchor_coordinate_to_id: dict[Coordinate, int] = {}
         for anchor_point, coordinate in coordinate_anchors.items():
             distance_from_anchor = flood_fill_distance(
                 [anchor_point], connections_by_light
             )
+            anchor_coordinate_to_id[coordinate] = anchor_point
             distances_from_anchor[coordinate] = distance_from_anchor
             distances_and_description[f"from {anchor_point}"] = distance_from_anchor
+
+        logger.debug("anchor coordinates back to IDs: %s", anchor_coordinate_to_id)
 
         distance_from_anchors: dict[Coordinate, int] = {}
         for anchor_coordinate, distance_map in distances_from_anchor.items():
             distance_from_anchors[anchor_coordinate] = distance_map[point_to_solve]
-        solved_coordinate = solve_point(distance_from_anchors)
+        candidate_points = get_candidate_points(distance_from_anchors)
 
+        logger.debug("canditates (%i): %s", len(candidate_points), candidate_points)
+
+        # stubbed
+        solved_coordinate: Coordinate = (-999, -999)
         return f"{solved_coordinate[0]},{solved_coordinate[1]}"
     else:
         furthest_distance = -1
@@ -277,6 +286,6 @@ def main(input_data: str, sub_puzzle: int) -> int | str:
 
         # running this on 6.1 empirically shows us the answer should be node 770, now to work out why we aren't getting that answer...
         # (I'm not content to type in an answer this solution didn't print)
-        # draw_debug_graph(connections_by_light, distances_and_description)
+        draw_debug_graph(connections_by_light, distances_and_description)
 
         return furthest_point
