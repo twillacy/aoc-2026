@@ -1,6 +1,7 @@
 import json
 import logging
 from collections import defaultdict, Counter
+from typing import Generator
 
 import graphviz
 
@@ -78,16 +79,67 @@ def load_coordinates() -> dict[int, Coordinate]:
     return result
 
 
+def add_coordinate(point_a: Coordinate, point_b: Coordinate) -> Coordinate:
+    return (
+        point_a[0] + point_b[0],
+        point_a[1] + point_b[1],
+    )
+
+
+def sub_coordinate(point_a: Coordinate, point_b: Coordinate) -> Coordinate:
+    return (
+        point_a[0] - point_b[0],
+        point_a[1] - point_b[1],
+    )
+
+
 def taxicab_distance(point_a: Coordinate, point_b: Coordinate) -> int:
-    delta_x = point_b[0] - point_a[0]
-    delta_y = point_b[1] - point_a[1]
-    return abs(delta_x) + abs(delta_y)
+    # yep they're swapped, that's just the vector distance B - A thingy
+    delta = sub_coordinate(point_a=point_b, point_b=point_a)
+    return abs(delta[0]) + abs(delta[1])
+
+
+def points_on_taxicab_isosurface(
+    center: Coordinate, distance: int
+) -> Generator[Coordinate]:
+    if distance == 0:
+        # special case, exactly one point matches, job done
+        yield center
+        return
+
+    # so we know when we're done
+    first_point: Coordinate = (0, distance)
+    current_point = first_point
+    # clockwise direction
+    increment: tuple[int, int] = (1, -1)
+
+    yield current_point
+    current_point = add_coordinate(current_point, increment)
+
+    while current_point != first_point:
+        yield current_point
+        # direction changes: starting from top, we'll bounce at +X, -Y, -X -> home to +Y
+        if current_point[0] == distance:
+            increment = (-1, -1)
+        elif current_point[1] == -distance:
+            increment = (-1, 1)
+        elif current_point[0] == -distance:
+            increment = (1, 1)
+
+        current_point = add_coordinate(current_point, increment)
 
 
 def solve_point(distance_from_anchors: dict[Coordinate, int]):
     assert len(distance_from_anchors) >= 3, (
         "The problem is only solvable for 3 or more anchor points"
     )
+    anchors_by_distance: dict[int, list[Coordinate]] = defaultdict(list)
+
+    for anchor, distance in distance_from_anchors.items():
+        anchors_by_distance[distance].append(anchor)
+
+    closest_distance = sorted(anchors_by_distance.keys())[0]
+    _closest_anchor = anchors_by_distance[closest_distance][0]
 
 
 def main(input_data: str, sub_puzzle: int) -> int:
