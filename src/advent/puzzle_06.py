@@ -17,7 +17,7 @@ def draw_debug_graph(
         strict=True,
     )
     for point, connections in points_and_connections.items():
-        distance = distance_from_corner[point]
+        distance = distance_from_corner.get(point, -999)
         graph.node(str(point), label=f"{point}\ndistance: {distance}")
         for connection in connections:
             graph.edge(str(point), str(connection))
@@ -55,24 +55,33 @@ def main(input_data: str, sub_puzzle: int) -> int:
         # flood fill distance from each corner separately and take the min
         # if we handle all corners simultaneously, iteration order gives us wrong results
 
-        to_process: list[tuple[int, int]] = [(corner, 0)]
+        to_process: set[tuple[int, int]] = set([(corner, 0)])
+        next_wave: set[tuple[int, int]] = set()
         processed: set[int] = set()
 
-        while to_process:
-            point, distance = to_process.pop()
+        while len(processed) < len(connections_by_light):
+            # logger.debug("processed: %i, total: %i, wavefront size: %i", len(processed), len(connections_by_light), len(to_process))
 
-            if point not in distance_from_corner:
-                distance_from_corner[point] = distance
-            else:
-                current_distance = distance_from_corner[point]
-                distance_from_corner[point] = min(current_distance, distance)
+            while to_process:
+                point, distance = to_process.pop()
 
-            processed.add(point)
+                if point not in distance_from_corner:
+                    distance_from_corner[point] = distance
+                else:
+                    current_distance = distance_from_corner[point]
+                    distance_from_corner[point] = min(current_distance, distance)
 
-            for neighbour in connections_by_light[point]:
-                if neighbour in processed:
-                    continue
-                to_process.append((neighbour, distance + 1))
+                processed.add(point)
+
+                for neighbour in connections_by_light[point]:
+                    if neighbour in processed:
+                        continue
+                    next_wave.add((neighbour, distance + 1))
+
+            # search must be breadth-first to prevent incorrect results
+            # (due to depth-first taking funny paths and arriving at a node from the wrong direction/much longer path)
+            to_process = next_wave
+            next_wave = set()
 
         assert len(processed) == len(all_point_ids)
         assert processed == all_point_ids
@@ -109,6 +118,6 @@ def main(input_data: str, sub_puzzle: int) -> int:
 
     # running this on 6.1 empirically shows us the answer should be node 770, now to work out why we aren't getting that answer...
     # (I'm not content to type in an answer this solution didn't print)
-    draw_debug_graph(connections_by_light, distance_from_corner)
+    # draw_debug_graph(connections_by_light, distance_from_corner)
 
     return furthest_point
