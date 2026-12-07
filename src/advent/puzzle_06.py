@@ -9,6 +9,8 @@ from advent.main import get_puzzle_data_directory
 
 logger = logging.getLogger(LOGGER_NAME)
 
+Coordinate = tuple[int, int]
+
 
 def draw_debug_graph(
     points_and_connections: dict[int, set[int]], distances: dict[str, dict[int, int]]
@@ -62,18 +64,30 @@ def flood_fill_distance(seeds: list[int], map: dict[int, set[int]]) -> dict[int,
     return distance_from_seeds
 
 
-def load_coordinates() -> dict[int, tuple[int, int]]:
+def load_coordinates() -> dict[int, Coordinate]:
     """Returns the specified coordinates for part 2 of day 6."""
     # this avoids committing them to the repo as they form part of the generated input
     input_path = get_puzzle_data_directory() / "puzzle_06_supplement.json"
     with open(input_path, "r") as input_file:
-        data: dict[str, dict[str, tuple[int, int]]] = json.load(input_file)
+        data: dict[str, dict[str, Coordinate]] = json.load(input_file)
 
     result = {}
     for point, coordinate in data["positions"].items():
         result[int(point)] = coordinate
 
     return result
+
+
+def taxicab_distance(point_a: Coordinate, point_b: Coordinate) -> int:
+    delta_x = point_b[0] - point_a[0]
+    delta_y = point_b[1] - point_a[1]
+    return abs(delta_x) + abs(delta_y)
+
+
+def solve_point(distance_from_anchors: dict[Coordinate, int]):
+    assert len(distance_from_anchors) >= 3, (
+        "The problem is only solvable for 3 or more anchor points"
+    )
 
 
 def main(input_data: str, sub_puzzle: int) -> int:
