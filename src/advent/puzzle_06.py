@@ -1,15 +1,17 @@
+import json
 import logging
 from collections import defaultdict, Counter
 
 import graphviz
 
 from advent import LOGGER_NAME
+from advent.main import get_puzzle_data_directory
 
 logger = logging.getLogger(LOGGER_NAME)
 
 
 def draw_debug_graph(
-    points_and_connections: dict[int, set[int]], distance_from_corner: dict[int, int]
+    points_and_connections: dict[int, set[int]], distances: dict[str, dict[int, int]]
 ) -> None:
     graph = graphviz.Graph(
         engine="neato",
@@ -17,8 +19,14 @@ def draw_debug_graph(
         strict=True,
     )
     for point, connections in points_and_connections.items():
-        distance = distance_from_corner.get(point, -999)
-        graph.node(str(point), label=f"{point}\ndistance: {distance}")
+        _distances = []
+        for description, distance_mapping in distances.items():
+            distance = distance_mapping.get(point, -999)
+            _distances.append(f"{description}: {distance}")
+
+        distances_message = "\n".join(_distances)
+
+        graph.node(str(point), label=f"{point}\n{distances_message}")
         for connection in connections:
             graph.edge(str(point), str(connection))
     graph.view(cleanup=True)
@@ -54,6 +62,20 @@ def flood_fill_distance(seeds: list[int], map: dict[int, set[int]]) -> dict[int,
     return distance_from_seeds
 
 
+def load_coordinates() -> dict[int, tuple[int, int]]:
+    """Returns the specified coordinates for part 2 of day 6."""
+    # this avoids committing them to the repo as they form part of the generated input
+    input_path = get_puzzle_data_directory() / "puzzle_06_supplement.json"
+    with open(input_path, "r") as input_file:
+        data: dict[str, dict[str, tuple[int, int]]] = json.load(input_file)
+
+    result = {}
+    for point, coordinate in data["positions"].items():
+        result[int(point)] = coordinate
+
+    return result
+
+
 def main(input_data: str, sub_puzzle: int) -> int:
     connections_by_light: dict[int, set[int]] = defaultdict(set)
 
@@ -81,6 +103,19 @@ def main(input_data: str, sub_puzzle: int) -> int:
     # because the corners are guaranteed to be equidistant we can solve them all at once.
     # if they weren't, we should do one-by-one and take the minimum distance.
     distance_from_corner = flood_fill_distance(seeds=corners, map=connections_by_light)
+    distances_from_anchor: dict[int, dict[int, int]] = {}
+
+    distances_and_description: dict[str, dict[int, int]] = {}
+    distances_and_description["from corners"] = distance_from_corner
+
+    if sub_puzzle == 2:
+        coordinate_anchors = load_coordinates()
+        for anchor_point, coordinate in coordinate_anchors.items():
+            distance_from_anchor = flood_fill_distance(
+                [anchor_point], connections_by_light
+            )
+            distances_from_anchor[anchor_point] = distance_from_anchor
+            distances_and_description[f"from {anchor_point}"] = distance_from_anchor
 
     furthest_distance = -1
     furthest_point = -1
@@ -114,6 +149,6 @@ def main(input_data: str, sub_puzzle: int) -> int:
 
     # running this on 6.1 empirically shows us the answer should be node 770, now to work out why we aren't getting that answer...
     # (I'm not content to type in an answer this solution didn't print)
-    # draw_debug_graph(connections_by_light, distance_from_corner)
+    # draw_debug_graph(connections_by_light, distances_and_description)
 
     return furthest_point
