@@ -8,6 +8,7 @@ dependencies = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "pytest-html>=4.1.1",
+    "graphviz>=0.21",
 ]
 
 # https://stackoverflow.com/a/79342047
