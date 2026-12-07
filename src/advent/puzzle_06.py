@@ -114,10 +114,12 @@ def points_on_taxicab_isosurface(
     # clockwise direction
     increment: tuple[int, int] = (1, -1)
 
+    assert taxicab_distance(current_point, center) == distance
     yield current_point
     current_point = add_coordinate(current_point, increment)
 
     while current_point != first_point:
+        assert taxicab_distance(current_point, center) == distance
         yield current_point
         # direction changes: starting from top, we'll bounce at +X, -Y, -X -> home to +Y
         if current_point[0] == distance:
@@ -141,13 +143,26 @@ def solve_point(distance_from_anchors: dict[Coordinate, int]):
 
     closest_distance = sorted(anchors_by_distance.keys())[0]
     closest_anchor = anchors_by_distance[closest_distance][0]
+    logger.debug(
+        "Closest anchor: %s has distance: %i", closest_anchor, closest_distance
+    )
+
     other_anchors = copy.deepcopy(distance_from_anchors)
     del other_anchors[closest_anchor]
 
     for point in points_on_taxicab_isosurface(closest_anchor, closest_distance):
+        logger.debug("Checking point on isosurface: %s", point)
+
         all_satisfied = True
-        for anchor, distance in distance_from_anchors.items():
-            if taxicab_distance(point, anchor) != distance:
+        for anchor, expected_distance in other_anchors.items():
+            test_distance = taxicab_distance(point, anchor)
+            logger.debug(
+                "  Has distance %i from anchor %s, meanwhile is expected to have %i",
+                test_distance,
+                anchor,
+                expected_distance,
+            )
+            if test_distance != expected_distance:
                 all_satisfied = False
                 break
         if all_satisfied:
