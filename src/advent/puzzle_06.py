@@ -8,14 +8,17 @@ from advent import LOGGER_NAME
 logger = logging.getLogger(LOGGER_NAME)
 
 
-def draw_debug_graph(points_and_connections: dict[int, set[int]]) -> None:
+def draw_debug_graph(
+    points_and_connections: dict[int, set[int]], distance_from_corner: dict[int, int]
+) -> None:
     graph = graphviz.Graph(
         engine="neato",
         graph_attr={"splines": "line"},
         strict=True,
     )
     for point, connections in points_and_connections.items():
-        graph.node(str(point))
+        distance = distance_from_corner[point]
+        graph.node(str(point), label=f"{point}\ndistance: {distance}")
         for connection in connections:
             graph.edge(str(point), str(connection))
     graph.view(cleanup=True)
@@ -106,6 +109,6 @@ def main(input_data: str, sub_puzzle: int) -> int:
 
     # running this on 6.1 empirically shows us the answer should be node 770, now to work out why we aren't getting that answer...
     # (I'm not content to type in an answer this solution didn't print)
-    draw_debug_graph(connections_by_light)
+    draw_debug_graph(connections_by_light, distance_from_corner)
 
     return furthest_point
