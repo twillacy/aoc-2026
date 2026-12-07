@@ -51,40 +51,34 @@ def main(input_data: str, sub_puzzle: int) -> int:
 
     distance_from_corner: dict[int, int] = {}
 
-    for corner in corners:
-        # flood fill distance from each corner separately and take the min
-        # if we handle all corners simultaneously, iteration order gives us wrong results
+    # because the corners are guaranteed to be equidistant we can solve them all at once.
+    # if they weren't, we should do one-by-one and take the minimum distance.
+    to_process: set[tuple[int, int]] = set([(corner, 0) for corner in corners])
+    next_wave: set[tuple[int, int]] = set()
+    processed: set[int] = set()
 
-        to_process: set[tuple[int, int]] = set([(corner, 0)])
-        next_wave: set[tuple[int, int]] = set()
-        processed: set[int] = set()
+    while len(processed) < len(connections_by_light):
+        # logger.debug("processed: %i, total: %i, wavefront size: %i", len(processed), len(connections_by_light), len(to_process))
 
-        while len(processed) < len(connections_by_light):
-            # logger.debug("processed: %i, total: %i, wavefront size: %i", len(processed), len(connections_by_light), len(to_process))
+        while to_process:
+            point, distance = to_process.pop()
 
-            while to_process:
-                point, distance = to_process.pop()
+            distance_from_corner[point] = distance
 
-                if point not in distance_from_corner:
-                    distance_from_corner[point] = distance
-                else:
-                    current_distance = distance_from_corner[point]
-                    distance_from_corner[point] = min(current_distance, distance)
+            processed.add(point)
 
-                processed.add(point)
+            for neighbour in connections_by_light[point]:
+                if neighbour in processed:
+                    continue
+                next_wave.add((neighbour, distance + 1))
 
-                for neighbour in connections_by_light[point]:
-                    if neighbour in processed:
-                        continue
-                    next_wave.add((neighbour, distance + 1))
+        # search must be breadth-first to prevent incorrect results
+        # (due to depth-first taking funny paths and arriving at a node from the wrong direction/much longer path)
+        to_process = next_wave
+        next_wave = set()
 
-            # search must be breadth-first to prevent incorrect results
-            # (due to depth-first taking funny paths and arriving at a node from the wrong direction/much longer path)
-            to_process = next_wave
-            next_wave = set()
-
-        assert len(processed) == len(all_point_ids)
-        assert processed == all_point_ids
+    assert len(processed) == len(all_point_ids)
+    assert processed == all_point_ids
 
     furthest_distance = -1
     furthest_point = -1
