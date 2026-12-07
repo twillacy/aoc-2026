@@ -131,21 +131,22 @@ def points_on_taxicab_isosurface(
         test_distance = taxicab_distance(current_point, center)
         if test_distance != distance:
             logger.error(
-                "generated invalid point! center: %s, distance %i, generated invalid point %s with invalid distance %i",
+                "generated invalid point! center: %s, distance %i, generated invalid point %s with invalid distance %i. current increment: %s",
                 center,
                 distance,
                 current_point,
                 test_distance,
+                increment,
             )
             raise AssertionError
 
         yield current_point
         # direction changes: starting from top, we'll bounce at +X, -Y, -X -> home to +Y
-        if current_point[0] == distance:
+        if current_point[0] == center[0] + distance:
             increment = (-1, -1)
-        elif current_point[1] == -distance:
+        elif current_point[1] == center[1] - distance:
             increment = (-1, 1)
-        elif current_point[0] == -distance:
+        elif current_point[0] == center[0] - distance:
             increment = (1, 1)
 
         current_point = add_coordinate(current_point, increment)
