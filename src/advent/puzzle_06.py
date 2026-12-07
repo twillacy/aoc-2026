@@ -1,3 +1,4 @@
+import copy
 import json
 import logging
 from collections import defaultdict, Counter
@@ -65,18 +66,18 @@ def flood_fill_distance(seeds: list[int], map: dict[int, set[int]]) -> dict[int,
     return distance_from_seeds
 
 
-def load_coordinates() -> dict[int, Coordinate]:
+def load_supplement() -> tuple[dict[int, Coordinate], int]:
     """Returns the specified coordinates for part 2 of day 6."""
     # this avoids committing them to the repo as they form part of the generated input
     input_path = get_puzzle_data_directory() / "puzzle_06_supplement.json"
     with open(input_path, "r") as input_file:
-        data: dict[str, dict[str, Coordinate]] = json.load(input_file)
+        data = json.load(input_file)
 
-    result = {}
+    anchors = {}
     for point, coordinate in data["positions"].items():
-        result[int(point)] = coordinate
+        anchors[int(point)] = tuple(coordinate)
 
-    return result
+    return anchors, data["to_solve"]
 
 
 def add_coordinate(point_a: Coordinate, point_b: Coordinate) -> Coordinate:
@@ -139,10 +140,27 @@ def solve_point(distance_from_anchors: dict[Coordinate, int]):
         anchors_by_distance[distance].append(anchor)
 
     closest_distance = sorted(anchors_by_distance.keys())[0]
-    _closest_anchor = anchors_by_distance[closest_distance][0]
+    closest_anchor = anchors_by_distance[closest_distance][0]
+    other_anchors = copy.deepcopy(distance_from_anchors)
+    del other_anchors[closest_anchor]
+
+    for point in points_on_taxicab_isosurface(closest_anchor, closest_distance):
+        all_satisfied = True
+        for anchor, distance in distance_from_anchors.items():
+            if taxicab_distance(point, anchor) != distance:
+                all_satisfied = False
+                break
+        if all_satisfied:
+            # this is the solution, only one point should be able to satisfy all isosurfaces!
+            # (I think... I didn't think too hard about len(anchors) > 3 because that isn't the question)
+            return point
+
+    raise RuntimeError(
+        f"Failed to solve for point based on input: {distance_from_anchors}"
+    )
 
 
-def main(input_data: str, sub_puzzle: int) -> int:
+def main(input_data: str, sub_puzzle: int) -> int | str:
     connections_by_light: dict[int, set[int]] = defaultdict(set)
 
     for line in input_data.splitlines():
@@ -169,52 +187,61 @@ def main(input_data: str, sub_puzzle: int) -> int:
     # because the corners are guaranteed to be equidistant we can solve them all at once.
     # if they weren't, we should do one-by-one and take the minimum distance.
     distance_from_corner = flood_fill_distance(seeds=corners, map=connections_by_light)
-    distances_from_anchor: dict[int, dict[int, int]] = {}
+    distances_from_anchor: dict[Coordinate, dict[int, int]] = {}
 
     distances_and_description: dict[str, dict[int, int]] = {}
     distances_and_description["from corners"] = distance_from_corner
 
     if sub_puzzle == 2:
-        coordinate_anchors = load_coordinates()
+        coordinate_anchors, point_to_solve = load_supplement()
         for anchor_point, coordinate in coordinate_anchors.items():
             distance_from_anchor = flood_fill_distance(
                 [anchor_point], connections_by_light
             )
-            distances_from_anchor[anchor_point] = distance_from_anchor
+            distances_from_anchor[coordinate] = distance_from_anchor
             distances_and_description[f"from {anchor_point}"] = distance_from_anchor
 
-    furthest_distance = -1
-    furthest_point = -1
+        distance_from_anchors: dict[Coordinate, int] = {}
+        for anchor_coordinate, distance_map in distances_from_anchor.items():
+            distance_from_anchors[anchor_coordinate] = distance_map[point_to_solve]
+        solved_coordinate = solve_point(distance_from_anchors)
 
-    distances = Counter()
-    points_by_distance: dict[int, list[int]] = defaultdict(list)
+        return f"{solved_coordinate[0]},{solved_coordinate[1]}"
+    else:
+        furthest_distance = -1
+        furthest_point = -1
 
-    for point in sorted(distance_from_corner):
-        distance = distance_from_corner[point]
+        distances = Counter()
+        points_by_distance: dict[int, list[int]] = defaultdict(list)
 
-        # logger.debug("Point: %i, distance from corner: %i", point, distance)
-        distances[distance] += 1
-        points_by_distance[distance].append(point)
+        for point in sorted(distance_from_corner):
+            distance = distance_from_corner[point]
 
-        if distance > furthest_distance:
-            furthest_distance = distance
-            furthest_point = point
+            # logger.debug("Point: %i, distance from corner: %i", point, distance)
+            distances[distance] += 1
+            points_by_distance[distance].append(point)
 
-    for distance in sorted(distances):
-        # count = distances[distance]
-        points = points_by_distance[distance]
-        # logger.debug("# of points at distance %i: %i", distance, count)
-        logger.debug("Points at distance %i: %s", distance, points)
-    for connectivity in sorted(points_by_connectivity):
-        points = points_by_connectivity[connectivity]
-        logger.debug("# of points with connectivity %i: %i", connectivity, len(points))
+            if distance > furthest_distance:
+                furthest_distance = distance
+                furthest_point = point
 
-    edge_length = len(points_by_connectivity[3]) / 4 + 2
-    expected_total_points = edge_length * edge_length
-    assert len(connections_by_light) == expected_total_points
+        for distance in sorted(distances):
+            # count = distances[distance]
+            points = points_by_distance[distance]
+            # logger.debug("# of points at distance %i: %i", distance, count)
+            logger.debug("Points at distance %i: %s", distance, points)
+        for connectivity in sorted(points_by_connectivity):
+            points = points_by_connectivity[connectivity]
+            logger.debug(
+                "# of points with connectivity %i: %i", connectivity, len(points)
+            )
 
-    # running this on 6.1 empirically shows us the answer should be node 770, now to work out why we aren't getting that answer...
-    # (I'm not content to type in an answer this solution didn't print)
-    # draw_debug_graph(connections_by_light, distances_and_description)
+        edge_length = len(points_by_connectivity[3]) / 4 + 2
+        expected_total_points = edge_length * edge_length
+        assert len(connections_by_light) == expected_total_points
 
-    return furthest_point
+        # running this on 6.1 empirically shows us the answer should be node 770, now to work out why we aren't getting that answer...
+        # (I'm not content to type in an answer this solution didn't print)
+        # draw_debug_graph(connections_by_light, distances_and_description)
+
+        return furthest_point
