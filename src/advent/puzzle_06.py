@@ -2,7 +2,7 @@ import copy
 import json
 import logging
 from collections import defaultdict, Counter
-from typing import cast, Generator
+from typing import Generator
 
 import graphviz
 
@@ -246,50 +246,20 @@ def main(input_data: str, sub_puzzle: int) -> int | str:
 
         logger.debug("anchor coordinates back to IDs: %s", anchor_coordinate_to_id)
 
-        # each corner must be the extreme of two dimensions.
-        # from the list of all possible positions for each corner, regardless of ambiguity, we know there must be the real value somewhere in there.
-        # so by considering all candidates for all corners, we will find the extreme edges of the coordinate space,
-        # and from there we can go back and prove which corner is real.
-        candidates_per_corner: dict[PointID, list[Coordinate]] = {}
-        x_max = None
-        x_min = None
-        y_max = None
-        y_min = None
-
-        for corner in corners:
+        # what about finding the immediate neighbours of an anchor, is that ambiguous???
+        for neighbour in connections_by_light[1]:
             distance_from_anchors: dict[Coordinate, Distance] = {}
             for anchor_coordinate, distance_map in distances_from_anchor.items():
-                distance_from_anchors[anchor_coordinate] = distance_map[corner]
+                distance_from_anchors[anchor_coordinate] = distance_map[neighbour]
+
             candidate_points = get_candidate_points(distance_from_anchors)
-            candidates_per_corner[corner] = candidate_points
 
             logger.debug(
-                "candidates for corner %i (%i): %s",
-                corner,
+                "candidates for neighbour %i (%i): %s",
+                neighbour,
                 len(candidate_points),
                 candidate_points,
             )
-
-        loop_uninitialized = True
-        for corner, candidates in candidates_per_corner.items():
-            for candidate in candidates:
-                if loop_uninitialized:
-                    x_max = candidate[0]
-                    x_min = candidate[0]
-                    y_max = candidate[0]
-                    y_min = candidate[0]
-                    loop_uninitialized = False
-
-                x_max = max(cast(int, x_max), candidate[0])
-                x_min = min(cast(int, x_min), candidate[0])
-                y_max = max(cast(int, y_max), candidate[1])
-                y_min = min(cast(int, y_min), candidate[1])
-
-        logger.debug(
-            "Coordinate space extremes: (X, Y): %s, (-X, -Y): %s",
-            (x_max, y_max),
-            (x_min, y_min),
-        )
 
         # stubbed
         solved_coordinate: Coordinate = (-999, -999)
