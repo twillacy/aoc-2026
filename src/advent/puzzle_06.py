@@ -29,7 +29,8 @@ def draw_debug_graph(
         details = []
         for description, info_mapping in information.items():
             info = info_mapping.get(point, None)
-            details.append(f"{description}: {info}")
+            if info:
+                details.append(f"{description}: {info}")
 
         distances_message = "\n".join(details)
 
@@ -249,13 +250,15 @@ def main(input_data: str, sub_puzzle: int) -> int | str:
         # to prevent reuse of verified coordinates
         proven_coordinates: set[Coordinate] = set(coordinate_anchors.values())
         # to look up the coordinates of a point later
-        coordinates_by_point: dict[PointID, Coordinate] = {}
+        coordinates_by_point: dict[PointID, Coordinate] = coordinate_anchors
 
-        start: PointID = 1
         processed: set[PointID] = set()
-        processed.add(start)
+        processed.update(coordinate_anchors.keys())
 
-        to_process: set[PointID] = set(connections_by_light[start])
+        to_process: set[PointID] = set()
+        for anchor_point in coordinate_anchors.keys():
+            to_process.update(connections_by_light[anchor_point])
+
         next_wave: set[PointID] = set()
 
         while len(processed) < len(connections_by_light):
