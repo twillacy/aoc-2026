@@ -170,9 +170,9 @@ def get_candidate_points(
 
     closest_distance = sorted(anchors_by_distance.keys())[0]
     closest_anchor = anchors_by_distance[closest_distance][0]
-    logger.debug(
-        "Closest anchor: %s has distance: %i", closest_anchor, closest_distance
-    )
+    # logger.debug(
+    #     "Closest anchor: %s has distance: %i", closest_anchor, closest_distance
+    # )
 
     other_anchors = copy.deepcopy(distance_from_anchors)
     del other_anchors[closest_anchor]
@@ -180,17 +180,17 @@ def get_candidate_points(
     candidates: list[Coordinate] = []
 
     for point in points_on_taxicab_isosurface(closest_anchor, closest_distance):
-        logger.debug("Checking point on isosurface: %s", point)
+        # logger.debug("Checking point on isosurface: %s", point)
 
         all_satisfied = True
         for anchor, expected_distance in other_anchors.items():
             test_distance = taxicab_distance(point, anchor)
-            logger.debug(
-                "  Has distance %i from anchor %s, meanwhile is expected to have %i",
-                test_distance,
-                anchor,
-                expected_distance,
-            )
+            # logger.debug(
+            #     "  Has distance %i from anchor %s, meanwhile is expected to have %i",
+            #     test_distance,
+            #     anchor,
+            #     expected_distance,
+            # )
             if test_distance != expected_distance:
                 all_satisfied = False
                 break
@@ -246,12 +246,18 @@ def main(input_data: str, sub_puzzle: int) -> int | str:
 
         logger.debug("anchor coordinates back to IDs: %s", anchor_coordinate_to_id)
 
-        distance_from_anchors: dict[Coordinate, Distance] = {}
-        for anchor_coordinate, distance_map in distances_from_anchor.items():
-            distance_from_anchors[anchor_coordinate] = distance_map[point_to_solve]
-        candidate_points = get_candidate_points(distance_from_anchors)
+        for corner in corners:
+            distance_from_anchors: dict[Coordinate, Distance] = {}
+            for anchor_coordinate, distance_map in distances_from_anchor.items():
+                distance_from_anchors[anchor_coordinate] = distance_map[corner]
+            candidate_points = get_candidate_points(distance_from_anchors)
 
-        logger.debug("canditates (%i): %s", len(candidate_points), candidate_points)
+            logger.debug(
+                "candidates for corner %i (%i): %s",
+                corner,
+                len(candidate_points),
+                candidate_points,
+            )
 
         # stubbed
         solved_coordinate: Coordinate = (-999, -999)
