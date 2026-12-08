@@ -2,7 +2,7 @@ import copy
 import json
 import logging
 from collections import defaultdict, Counter
-from typing import Generator
+from typing import Any, Generator
 
 import graphviz
 
@@ -18,7 +18,7 @@ Distance = int
 
 def draw_debug_graph(
     points_and_connections: dict[PointID, set[PointID]],
-    distances: dict[str, dict[PointID, Distance]],
+    information: dict[str, dict[PointID, Any]],
 ) -> None:
     graph = graphviz.Graph(
         engine="neato",
@@ -26,12 +26,12 @@ def draw_debug_graph(
         strict=True,
     )
     for point, connections in points_and_connections.items():
-        _distances = []
-        for description, distance_mapping in distances.items():
-            distance = distance_mapping.get(point, -999)
-            _distances.append(f"{description}: {distance}")
+        details = []
+        for description, info_mapping in information.items():
+            info = info_mapping.get(point, None)
+            details.append(f"{description}: {info}")
 
-        distances_message = "\n".join(_distances)
+        distances_message = "\n".join(details)
 
         graph.node(str(point), label=f"{point}\n{distances_message}")
         for connection in connections:
@@ -246,45 +246,64 @@ def main(input_data: str, sub_puzzle: int) -> int | str:
 
         logger.debug("anchor coordinates back to IDs: %s", anchor_coordinate_to_id)
 
+        # to prevent reuse of verified coordinates
+        proven_coordinates: set[Coordinate] = set(coordinate_anchors.values())
+        # to look up the coordinates of a point later
+        coordinates_by_point: dict[PointID, Coordinate] = {}
+
         start: PointID = 1
         processed: set[PointID] = set()
         processed.add(start)
-        next_wave = set()
 
-        # what about finding the immediate neighbours of an anchor, is that ambiguous???
-        for neighbour in connections_by_light[start]:
-            distance_from_anchors: dict[Coordinate, Distance] = {}
-            for anchor_coordinate, distance_map in distances_from_anchor.items():
-                distance_from_anchors[anchor_coordinate] = distance_map[neighbour]
+        to_process: set[PointID] = set(connections_by_light[start])
+        next_wave: set[PointID] = set()
 
-            candidate_points = get_candidate_points(distance_from_anchors)
-
+        while len(processed) < len(connections_by_light):
             logger.debug(
-                "candidates for neighbour %i (%i): %s",
-                neighbour,
-                len(candidate_points),
-                candidate_points,
+                "processed: %i, total: %i, wavefront size: %i",
+                len(processed),
+                len(connections_by_light),
+                len(to_process),
             )
 
-            processed.add(neighbour)
-            for next_neighbour in connections_by_light[neighbour]:
-                if next_neighbour not in processed:
-                    next_wave.add(next_neighbour)
+            while to_process:
+                point = to_process.pop()
 
-        # yes yes, we'll do recursion later
-        for neighbour in next_wave:
-            distance_from_anchors: dict[Coordinate, Distance] = {}
-            for anchor_coordinate, distance_map in distances_from_anchor.items():
-                distance_from_anchors[anchor_coordinate] = distance_map[neighbour]
+                distance_from_anchors: dict[Coordinate, Distance] = {}
+                for anchor_coordinate, distance_map in distances_from_anchor.items():
+                    distance_from_anchors[anchor_coordinate] = distance_map[point]
 
-            candidate_points = get_candidate_points(distance_from_anchors)
+                candidate_points = get_candidate_points(distance_from_anchors)
+                if len(candidate_points) == 1:
+                    proven_location = candidate_points[0]
+                    logger.debug(
+                        "single proven location for point %i! %s",
+                        point,
+                        proven_location,
+                    )
+                    proven_coordinates.add(proven_location)
+                    coordinates_by_point[point] = proven_location
+                else:
+                    logger.debug(
+                        "multiple candidates for point %i (%i): %s",
+                        point,
+                        len(candidate_points),
+                        candidate_points,
+                    )
 
-            logger.debug(
-                "candidates for second-order neighbour %i (%i): %s",
-                neighbour,
-                len(candidate_points),
-                candidate_points,
-            )
+                processed.add(point)
+
+                for neighbour in connections_by_light[point]:
+                    if neighbour in processed:
+                        continue
+                    next_wave.add(neighbour)
+
+            # search must be breadth-first to prevent incorrect results
+            # (due to depth-first taking funny paths and arriving at a node from the wrong direction/much longer path)
+            to_process = next_wave
+            next_wave = set()
+
+        draw_debug_graph(connections_by_light, {"coord": coordinates_by_point})
 
         # stubbed
         solved_coordinate: Coordinate = (-999, -999)
