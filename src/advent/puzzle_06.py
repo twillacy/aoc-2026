@@ -246,8 +246,13 @@ def main(input_data: str, sub_puzzle: int) -> int | str:
 
         logger.debug("anchor coordinates back to IDs: %s", anchor_coordinate_to_id)
 
+        start: PointID = 1
+        processed: set[PointID] = set()
+        processed.add(start)
+        next_wave = set()
+
         # what about finding the immediate neighbours of an anchor, is that ambiguous???
-        for neighbour in connections_by_light[1]:
+        for neighbour in connections_by_light[start]:
             distance_from_anchors: dict[Coordinate, Distance] = {}
             for anchor_coordinate, distance_map in distances_from_anchor.items():
                 distance_from_anchors[anchor_coordinate] = distance_map[neighbour]
@@ -256,6 +261,26 @@ def main(input_data: str, sub_puzzle: int) -> int | str:
 
             logger.debug(
                 "candidates for neighbour %i (%i): %s",
+                neighbour,
+                len(candidate_points),
+                candidate_points,
+            )
+
+            processed.add(neighbour)
+            for next_neighbour in connections_by_light[neighbour]:
+                if next_neighbour not in processed:
+                    next_wave.add(next_neighbour)
+
+        # yes yes, we'll do recursion later
+        for neighbour in next_wave:
+            distance_from_anchors: dict[Coordinate, Distance] = {}
+            for anchor_coordinate, distance_map in distances_from_anchor.items():
+                distance_from_anchors[anchor_coordinate] = distance_map[neighbour]
+
+            candidate_points = get_candidate_points(distance_from_anchors)
+
+            logger.debug(
+                "candidates for second-order neighbour %i (%i): %s",
                 neighbour,
                 len(candidate_points),
                 candidate_points,
