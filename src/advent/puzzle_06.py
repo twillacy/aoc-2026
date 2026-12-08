@@ -295,8 +295,6 @@ def main(input_data: str, sub_puzzle: int) -> int | str:
         expected_total_points = edge_length * edge_length
         assert len(connections_by_light) == expected_total_points
 
-        # running this on 6.1 empirically shows us the answer should be node 770, now to work out why we aren't getting that answer...
-        # (I'm not content to type in an answer this solution didn't print)
-        draw_debug_graph(connections_by_light, distances_and_description)
+        # draw_debug_graph(connections_by_light, distances_and_description)
 
         return furthest_point
