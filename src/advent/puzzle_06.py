@@ -12,10 +12,13 @@ from advent.main import get_puzzle_data_directory
 logger = logging.getLogger(LOGGER_NAME)
 
 Coordinate = tuple[int, int]
+PointID = int
+Distance = int
 
 
 def draw_debug_graph(
-    points_and_connections: dict[int, set[int]], distances: dict[str, dict[int, int]]
+    points_and_connections: dict[PointID, set[PointID]],
+    distances: dict[str, dict[PointID, Distance]],
 ) -> None:
     graph = graphviz.Graph(
         engine="neato",
@@ -36,12 +39,14 @@ def draw_debug_graph(
     graph.view(cleanup=True)
 
 
-def flood_fill_distance(seeds: list[int], map: dict[int, set[int]]) -> dict[int, int]:
-    distance_from_seeds: dict[int, int] = {}
+def flood_fill_distance(
+    seeds: list[PointID], map: dict[int, set[int]]
+) -> dict[PointID, Distance]:
+    distance_from_seeds: dict[PointID, Distance] = {}
 
-    to_process: set[tuple[int, int]] = set([(seed, 0) for seed in seeds])
-    next_wave: set[tuple[int, int]] = set()
-    processed: set[int] = set()
+    to_process: set[tuple[PointID, Distance]] = set([(seed, 0) for seed in seeds])
+    next_wave: set[tuple[PointID, Distance]] = set()
+    processed: set[PointID] = set()
 
     while len(processed) < len(map):
         # logger.debug("processed: %i, total: %i, wavefront size: %i", len(processed), len(connections_by_light), len(to_process))
@@ -66,7 +71,7 @@ def flood_fill_distance(seeds: list[int], map: dict[int, set[int]]) -> dict[int,
     return distance_from_seeds
 
 
-def load_supplement() -> tuple[dict[int, Coordinate], int]:
+def load_supplement() -> tuple[dict[PointID, Coordinate], PointID]:
     """Returns the specified coordinates for part 2 of day 6."""
     # this avoids committing them to the repo as they form part of the generated input
     input_path = get_puzzle_data_directory() / "puzzle_06_supplement.json"
@@ -101,7 +106,7 @@ def taxicab_distance(point_a: Coordinate, point_b: Coordinate) -> int:
 
 
 def points_on_taxicab_isosurface(
-    center: Coordinate, distance: int
+    center: Coordinate, distance: Distance
 ) -> Generator[Coordinate]:
     if distance == 0:
         # special case, exactly one point matches, job done
@@ -153,12 +158,12 @@ def points_on_taxicab_isosurface(
 
 
 def get_candidate_points(
-    distance_from_anchors: dict[Coordinate, int],
+    distance_from_anchors: dict[Coordinate, Distance],
 ) -> list[Coordinate]:
     assert len(distance_from_anchors) >= 3, (
         "The problem is only solvable for 3 or more anchor points"
     )
-    anchors_by_distance: dict[int, list[Coordinate]] = defaultdict(list)
+    anchors_by_distance: dict[Distance, list[Coordinate]] = defaultdict(list)
 
     for anchor, distance in distance_from_anchors.items():
         anchors_by_distance[distance].append(anchor)
@@ -197,7 +202,7 @@ def get_candidate_points(
 
 
 def main(input_data: str, sub_puzzle: int) -> int | str:
-    connections_by_light: dict[int, set[int]] = defaultdict(set)
+    connections_by_light: dict[PointID, set[PointID]] = defaultdict(set)
 
     for line in input_data.splitlines():
         origin, connections = line.split("-", maxsplit=1)
@@ -208,13 +213,13 @@ def main(input_data: str, sub_puzzle: int) -> int | str:
         for connection in connections:
             connections_by_light[connection].add(origin)
 
-    points_by_connectivity: dict[int, list[int]] = defaultdict(list)
+    points_by_connectivity: dict[int, list[PointID]] = defaultdict(list)
 
     for point in sorted(connections_by_light.keys()):
         connections = connections_by_light[point]
         points_by_connectivity[len(connections)].append(point)
 
-    corners: list[int] = points_by_connectivity[2]
+    corners: list[PointID] = points_by_connectivity[2]
 
     if len(corners) != 4:
         logger.debug("Corners: %s", corners)
@@ -225,12 +230,12 @@ def main(input_data: str, sub_puzzle: int) -> int | str:
     distance_from_corner = flood_fill_distance(seeds=corners, map=connections_by_light)
     distances_from_anchor: dict[Coordinate, dict[int, int]] = {}
 
-    distances_and_description: dict[str, dict[int, int]] = {}
+    distances_and_description: dict[str, dict[PointID, Distance]] = {}
     distances_and_description["from corners"] = distance_from_corner
 
     if sub_puzzle == 2:
         coordinate_anchors, point_to_solve = load_supplement()
-        anchor_coordinate_to_id: dict[Coordinate, int] = {}
+        anchor_coordinate_to_id: dict[Coordinate, PointID] = {}
         for anchor_point, coordinate in coordinate_anchors.items():
             distance_from_anchor = flood_fill_distance(
                 [anchor_point], connections_by_light
@@ -241,7 +246,7 @@ def main(input_data: str, sub_puzzle: int) -> int | str:
 
         logger.debug("anchor coordinates back to IDs: %s", anchor_coordinate_to_id)
 
-        distance_from_anchors: dict[Coordinate, int] = {}
+        distance_from_anchors: dict[Coordinate, Distance] = {}
         for anchor_coordinate, distance_map in distances_from_anchor.items():
             distance_from_anchors[anchor_coordinate] = distance_map[point_to_solve]
         candidate_points = get_candidate_points(distance_from_anchors)
@@ -255,8 +260,8 @@ def main(input_data: str, sub_puzzle: int) -> int | str:
         furthest_distance = -1
         furthest_point = -1
 
-        distances = Counter()
-        points_by_distance: dict[int, list[int]] = defaultdict(list)
+        distances: Counter[Distance] = Counter()
+        points_by_distance: dict[Distance, list[PointID]] = defaultdict(list)
 
         for point in sorted(distance_from_corner):
             distance = distance_from_corner[point]
