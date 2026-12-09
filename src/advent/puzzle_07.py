@@ -40,7 +40,7 @@ class Exact(LocationRule):
         )
 
     def __str__(self):
-        return f"Exact: {self.location}"
+        return f"{self.id} is exactly: {self.location}"
 
     def __init__(self, id: str, location: Coordinate) -> None:
         super(Exact, self).__init__(id=id)
@@ -61,7 +61,7 @@ class Offset(LocationRule):
         )
 
     def __str__(self):
-        return f"Offset: {self.offset} from: {self.offset_from}"
+        return f"{self.id} is offset: {self.offset} from: {self.offset_from}"
 
     def __init__(self, id: str, offset: Coordinate, offset_from: LocationID) -> None:
         super(Offset, self).__init__(id=id)
@@ -82,7 +82,7 @@ class Between(LocationRule):
         )
 
     def __str__(self):
-        return f"Between: {self.a} and {self.b}"
+        return f"{self.id} is between: {self.a} and {self.b}"
 
     def __init__(self, id: str, a: LocationID, b: LocationID) -> None:
         super(Between, self).__init__(id=id)
