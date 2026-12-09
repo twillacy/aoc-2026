@@ -1,5 +1,6 @@
 import logging
 import re
+from collections import defaultdict
 from typing import Self
 
 from advent import LOGGER_NAME
@@ -132,5 +133,34 @@ def main(input_data: str, sub_puzzle: int) -> str:
         logger.debug("Rule: %s", rule)
 
     start = rules_by_id[target]
+
+    # undefined location names -> rules that mention them
+    rules_implying_locations: dict[LocationID, list[LocationRule]] = defaultdict(list)
+    for rule in rules_by_id.values():
+        if type(rule) is Exact:
+            # can't imply anything
+            continue
+        if type(rule) is Offset:
+            if rule.offset_from not in rules_by_id:
+                rules_implying_locations[rule.offset_from].append(rule)
+        if type(rule) is Between:
+            if rule.a not in rules_by_id:
+                rules_implying_locations[rule.a].append(rule)
+            if rule.b not in rules_by_id:
+                rules_implying_locations[rule.b].append(rule)
+
+    for location, implying_rules in rules_implying_locations.items():
+        logger.debug(
+            "Location '%s' is implied by rules: %s",
+            location,
+            [str(rule) for rule in implying_rules],
+        )
+    logger.debug(
+        "^ Found %i locations implied somewhere but not explicitly defined",
+        len(rules_implying_locations),
+    )
+
+    if sub_puzzle == 2:
+        return "dunno"
 
     return str(start.solve(rules_by_id))
