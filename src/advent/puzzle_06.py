@@ -250,6 +250,9 @@ def propagate_coordinates(
                 else:
                     unproven_neighbours.add(neighbour)
 
+            if not unproven_neighbours:
+                continue
+
             logger.debug(
                 "Processing point %i with unproven neighbours: %s",
                 point,
@@ -285,6 +288,72 @@ def propagate_coordinates(
                 proven_points.add(to_prove)
                 proven_coordinates.add(solved_coordinate)
                 next_wave.add(to_prove)
+            else:
+                # see if a given neighbour can be solved by corner propagation
+                for neighbour in unproven_neighbours:
+                    logger.debug(
+                        "Testing for possible corner propagation to: %i", neighbour
+                    )
+                    _proven_neighbours = {
+                        _neighbour
+                        for _neighbour in connectivity[neighbour]
+                        if _neighbour in proven_points
+                    }
+                    if len(_proven_neighbours) < 2:
+                        continue
+                    # we need to find a second-order (ie. diagonal, not directly connected) neighbour shared by two direct neighbours
+                    indirect_connections_and_direct_neighbours: dict[
+                        PointID, set[PointID]
+                    ] = defaultdict(set)
+                    for _neighbour in _proven_neighbours:
+                        for indirect_neighbour in connectivity[_neighbour]:
+                            if indirect_neighbour not in proven_points:
+                                continue
+                            indirect_connections_and_direct_neighbours[
+                                indirect_neighbour
+                            ].add(_neighbour)
+
+                    solved_coordinate = None
+
+                    for (
+                        anchor_point,
+                        direction_points,
+                    ) in indirect_connections_and_direct_neighbours.items():
+                        if len(direction_points) < 2:
+                            continue
+                        if len(direction_points) > 2:
+                            logger.debug(
+                                "Found unexpected number of directional points for solving target: %i. Anchor point: %i, direction points: %i",
+                                neighbour,
+                                anchor_point,
+                                direction_points,
+                            )
+                            continue
+
+                        logger.debug(
+                            "Trying corner propagation to %i using direction points: %s and anchor %i",
+                            neighbour,
+                            direction_points,
+                            anchor_point,
+                        )
+
+                        total_direction = (0, 0)
+                        anchor_coordinate = coordinates_by_point[anchor_point]
+                        for direction_point in direction_points:
+                            direction = sub_coordinate(
+                                coordinates_by_point[direction_point], anchor_coordinate
+                            )
+                            total_direction = add_coordinate(total_direction, direction)
+                        solved_coordinate = add_coordinate(
+                            coordinates_by_point[neighbour], total_direction
+                        )
+                        break
+
+                    if solved_coordinate is not None:
+                        coordinates_by_point[neighbour] = solved_coordinate
+                        proven_points.add(neighbour)
+                        proven_coordinates.add(solved_coordinate)
+                        next_wave.add(neighbour)
 
         if not next_wave:
             logger.debug("Run out of viable points, aborting!")
