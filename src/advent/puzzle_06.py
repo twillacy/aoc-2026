@@ -346,7 +346,7 @@ def propagate_coordinates(
                             )
                             total_direction = add_coordinate(total_direction, direction)
                         solved_coordinate = add_coordinate(
-                            coordinates_by_point[neighbour], total_direction
+                            coordinates_by_point[anchor_point], total_direction
                         )
                         break
 
@@ -481,6 +481,8 @@ def main(input_data: str, sub_puzzle: int) -> int | str:
         except Exception:
             draw_debug_graph(connections_by_light, {"coord": coordinates_by_point})
             raise
+
+        draw_debug_graph(connections_by_light, {"coord": coordinates_by_point})
 
         # stubbed
         solved_coordinate: Coordinate = (-999, -999)
