@@ -479,13 +479,13 @@ def main(input_data: str, sub_puzzle: int) -> int | str:
                 connectivity=connections_by_light,
             )
         except Exception:
-            draw_debug_graph(connections_by_light, {"coord": coordinates_by_point})
+            # draw_debug_graph(connections_by_light, {"coord": coordinates_by_point})
             raise
 
-        draw_debug_graph(connections_by_light, {"coord": coordinates_by_point})
+        # draw_debug_graph(connections_by_light, {"coord": coordinates_by_point})
 
         # stubbed
-        solved_coordinate: Coordinate = (-999, -999)
+        solved_coordinate: Coordinate = coordinates_by_point[point_to_solve]
         return f"{solved_coordinate[0]},{solved_coordinate[1]}"
     else:
         furthest_distance = -1
