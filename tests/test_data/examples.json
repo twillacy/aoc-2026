@@ -47,5 +47,6 @@
   "6.1": [
     { "input": "examples/day_06/6.1.01.txt", "answer": 6 },
     { "input": "examples/day_06/custom-01.txt", "answer": 13 }
-  ]
+  ],
+  "7.1": [{ "input": "examples/day_07/7.1.01.txt", "answer": "10185,13797" }]
 }
