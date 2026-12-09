@@ -19,6 +19,19 @@ class Coordinate:
             raise TypeError("__add__ only defined for Coordinate + Coordinate!")
         return type(self)(x=self.x + other.x, y=self.y + other.y)
 
+    def __sub__(self, other):
+        if type(other) is not Coordinate:
+            raise TypeError("__sub__ only defined for Coordinate - Coordinate!")
+        return type(self)(x=self.x - other.x, y=self.y - other.y)
+
+    def __mul__(self, other):
+        if type(other) in (float, int):
+            return type(self)(x=round(self.x * other), y=round(self.y * other))
+        elif type(other) is type(self):
+            return type(self)(x=round(self.x * other.x), y=round(self.y * other.y))
+        else:
+            raise TypeError("__mul__ only defined for float, int, Coordinate!")
+
     def between(self, other: Self) -> Self:
-        # TODO just stubbed, implement against tests later
-        return self
+        direction: Coordinate = other - self
+        return self + direction * 0.5
