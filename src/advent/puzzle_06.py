@@ -34,7 +34,7 @@ def draw_debug_graph(
 
         distances_message = "\n".join(details)
 
-        graph.node(str(point), label=f"{point}\n{distances_message}")
+        graph.node(str(point), label=f"#{point}\n{distances_message}")
         for connection in connections:
             graph.edge(str(point), str(connection))
     graph.view(cleanup=True)
@@ -202,6 +202,98 @@ def get_candidate_points(
     return candidates
 
 
+def propagate_coordinates(
+    proven_coordinates: set[Coordinate],
+    proven_points: set[PointID],
+    coordinates_by_point: dict[PointID, Coordinate],
+    connectivity: dict[PointID, set[PointID]],
+):
+    # get the boundary of the proven points (any proven point with at least one unproven neighbour)
+    ambiguous_wavefront: set[PointID] = set()
+    for point in proven_points:
+        for neighbour in connectivity[point]:
+            if neighbour not in proven_points:
+                ambiguous_wavefront.add(point)
+                break
+
+    logger.debug(
+        "Wavefront of ambiguous points to propagate (%i): %s",
+        len(ambiguous_wavefront),
+        ambiguous_wavefront,
+    )
+
+    current_wave = ambiguous_wavefront
+    next_wave: set[PointID] = set()
+
+    possible_directions = set(
+        (
+            (0, 1),
+            (1, 0),
+            (0, -1),
+            (-1, 0),
+        )
+    )
+
+    while True:
+        while current_wave:
+            # this is a point who is itself proven, but has at least one neighbour we want to try and prove
+            point = current_wave.pop()
+
+            # points that we can actually use for propagation
+            proven_neighbours: set[PointID] = set()
+            unproven_neighbours: set[PointID] = set()
+            neighbours = connectivity[point]
+
+            for neighbour in neighbours:
+                if neighbour in proven_points:
+                    proven_neighbours.add(neighbour)
+                else:
+                    unproven_neighbours.add(neighbour)
+
+            logger.debug(
+                "Processing point %i with unproven neighbours: %s",
+                point,
+                unproven_neighbours,
+            )
+
+            # this method is only viable for internal nodes, not edges or corners
+            if len(neighbours) == 4 and len(unproven_neighbours) == 1:
+                to_prove = unproven_neighbours.pop()
+                logger.debug(
+                    "Exactly one unproven neighbour, let's solve it! %i", to_prove
+                )
+                assert to_prove not in proven_points
+                current_position = coordinates_by_point[point]
+                # there's only one remaining possible coordinate, let's find it
+                solved_directions = set()
+                for neighbour in proven_neighbours:
+                    direction = sub_coordinate(
+                        coordinates_by_point[neighbour], current_position
+                    )
+                    solved_directions.add(direction)
+                unsolved_directions = possible_directions - solved_directions
+                # logger.debug("unsolved directions: %s", unsolved_directions)
+                assert len(unsolved_directions) == 1
+                unsolved_direction = unsolved_directions.pop()
+                solved_coordinate = add_coordinate(current_position, unsolved_direction)
+                assert solved_coordinate not in proven_coordinates
+
+                logger.debug(
+                    "Solved point %i to location %s!", to_prove, solved_coordinate
+                )
+                coordinates_by_point[to_prove] = solved_coordinate
+                proven_points.add(to_prove)
+                proven_coordinates.add(solved_coordinate)
+                next_wave.add(to_prove)
+
+        if not next_wave:
+            logger.debug("Run out of viable points, aborting!")
+            break
+
+        current_wave = next_wave
+        next_wave = set()
+
+
 def main(input_data: str, sub_puzzle: int) -> int | str:
     connections_by_light: dict[PointID, set[PointID]] = defaultdict(set)
 
@@ -249,6 +341,7 @@ def main(input_data: str, sub_puzzle: int) -> int | str:
 
         # to prevent reuse of verified coordinates
         proven_coordinates: set[Coordinate] = set(coordinate_anchors.values())
+        proven_points: set[PointID] = set(coordinate_anchors.keys())
         # to look up the coordinates of a point later
         coordinates_by_point: dict[PointID, Coordinate] = coordinate_anchors
 
@@ -262,12 +355,12 @@ def main(input_data: str, sub_puzzle: int) -> int | str:
         next_wave: set[PointID] = set()
 
         while len(processed) < len(connections_by_light):
-            logger.debug(
-                "processed: %i, total: %i, wavefront size: %i",
-                len(processed),
-                len(connections_by_light),
-                len(to_process),
-            )
+            # logger.debug(
+            #     "processed: %i, total: %i, wavefront size: %i",
+            #     len(processed),
+            #     len(connections_by_light),
+            #     len(to_process),
+            # )
 
             while to_process:
                 point = to_process.pop()
@@ -279,20 +372,22 @@ def main(input_data: str, sub_puzzle: int) -> int | str:
                 candidate_points = get_candidate_points(distance_from_anchors)
                 if len(candidate_points) == 1:
                     proven_location = candidate_points[0]
-                    logger.debug(
-                        "single proven location for point %i! %s",
-                        point,
-                        proven_location,
-                    )
+                    # logger.debug(
+                    #     "single proven location for point %i! %s",
+                    #     point,
+                    #     proven_location,
+                    # )
                     proven_coordinates.add(proven_location)
+                    proven_points.add(point)
                     coordinates_by_point[point] = proven_location
                 else:
-                    logger.debug(
-                        "multiple candidates for point %i (%i): %s",
-                        point,
-                        len(candidate_points),
-                        candidate_points,
-                    )
+                    # logger.debug(
+                    #     "multiple candidates for point %i (%i): %s",
+                    #     point,
+                    #     len(candidate_points),
+                    #     candidate_points,
+                    # )
+                    pass
 
                 processed.add(point)
 
@@ -305,6 +400,13 @@ def main(input_data: str, sub_puzzle: int) -> int | str:
             # (due to depth-first taking funny paths and arriving at a node from the wrong direction/much longer path)
             to_process = next_wave
             next_wave = set()
+
+        propagate_coordinates(
+            proven_coordinates=proven_coordinates,
+            proven_points=proven_points,
+            coordinates_by_point=coordinates_by_point,
+            connectivity=connections_by_light,
+        )
 
         draw_debug_graph(connections_by_light, {"coord": coordinates_by_point})
 
