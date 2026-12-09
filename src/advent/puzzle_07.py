@@ -27,6 +27,9 @@ class LocationRule:
     def __init__(self, id: LocationID) -> None:
         self.id = id
 
+    def solve(self, available_rules: dict[LocationID, Self]) -> Coordinate:
+        raise NotImplementedError
+
 
 class Exact(LocationRule):
     # A is at 10606,13707
@@ -45,6 +48,9 @@ class Exact(LocationRule):
     def __init__(self, id: str, location: Coordinate) -> None:
         super(Exact, self).__init__(id=id)
         self.location = location
+
+    def solve(self, available_rules: dict[LocationID, LocationRule]) -> Coordinate:
+        return self.location
 
 
 class Offset(LocationRule):
@@ -68,6 +74,10 @@ class Offset(LocationRule):
         self.offset = offset
         self.offset_from = offset_from
 
+    def solve(self, available_rules: dict[LocationID, LocationRule]) -> Coordinate:
+        resolved_origin = available_rules[self.offset_from].solve(available_rules)
+        return resolved_origin + self.offset
+
 
 class Between(LocationRule):
     # D is between E and B
@@ -89,6 +99,11 @@ class Between(LocationRule):
         self.a = a
         self.b = b
 
+    def solve(self, available_rules: dict[LocationID, LocationRule]) -> Coordinate:
+        resolved_a = available_rules[self.a].solve(available_rules)
+        resolved_b = available_rules[self.b].solve(available_rules)
+        return resolved_a.between(resolved_b)
+
 
 RULES = (Exact, Offset, Between)
 
@@ -109,4 +124,6 @@ def main(input_data: str, sub_puzzle: int) -> str:
     for rule in rules_by_id.values():
         logger.debug("Rule: %s", rule)
 
-    return "dunno"
+    start = rules_by_id["SHOVEL"]
+
+    return str(start.solve(rules_by_id))
