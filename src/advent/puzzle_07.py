@@ -111,6 +111,13 @@ RULES = (Exact, Offset, Between)
 def main(input_data: str, sub_puzzle: int) -> str:
     rules_by_id: dict[LocationID, LocationRule] = {}
 
+    if sub_puzzle == 1:
+        target = "SHOVEL"
+    elif sub_puzzle == 2:
+        target = "X"
+    else:
+        raise ValueError("Unrecognized sub-puzzle")
+
     for line in input_data.splitlines():
         line = line.strip()
         if not line:
@@ -124,6 +131,6 @@ def main(input_data: str, sub_puzzle: int) -> str:
     for rule in rules_by_id.values():
         logger.debug("Rule: %s", rule)
 
-    start = rules_by_id["SHOVEL"]
+    start = rules_by_id[target]
 
     return str(start.solve(rules_by_id))
