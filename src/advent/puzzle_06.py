@@ -291,6 +291,7 @@ def propagate_coordinates(
             else:
                 # see if a given neighbour can be solved by corner propagation
                 for neighbour in unproven_neighbours:
+                    assert neighbour not in proven_points
                     logger.debug(
                         "Testing for possible corner propagation to: %i", neighbour
                     )
@@ -470,14 +471,16 @@ def main(input_data: str, sub_puzzle: int) -> int | str:
             to_process = next_wave
             next_wave = set()
 
-        propagate_coordinates(
-            proven_coordinates=proven_coordinates,
-            proven_points=proven_points,
-            coordinates_by_point=coordinates_by_point,
-            connectivity=connections_by_light,
-        )
-
-        draw_debug_graph(connections_by_light, {"coord": coordinates_by_point})
+        try:
+            propagate_coordinates(
+                proven_coordinates=proven_coordinates,
+                proven_points=proven_points,
+                coordinates_by_point=coordinates_by_point,
+                connectivity=connections_by_light,
+            )
+        except Exception:
+            draw_debug_graph(connections_by_light, {"coord": coordinates_by_point})
+            raise
 
         # stubbed
         solved_coordinate: Coordinate = (-999, -999)
