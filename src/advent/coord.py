@@ -7,7 +7,7 @@ class Coordinate:
         self.y = y
 
     def __str__(self) -> str:
-        return f"({self.x},{self.y})"
+        return f"{self.x},{self.y}"
 
     def __eq__(self, value: object) -> bool:
         if type(value) is not type(self):
