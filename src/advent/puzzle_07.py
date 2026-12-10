@@ -2,6 +2,8 @@ import logging
 import re
 from typing import Self
 
+import graphviz
+
 from advent import LOGGER_NAME
 from advent.coord import Coordinate
 
@@ -192,6 +194,47 @@ def main(input_data: str, sub_puzzle: int) -> str:
             "^ Found %i locations implied somewhere but not explicitly defined",
             len(implied_locations),
         )
+
+        graph = graphviz.Digraph(engine="neato", strict=True)
+
+        current_wave: set[tuple[LocationRule | None, LocationRule]] = set(
+            [(None, start)]
+        )
+        next_wave: set[tuple[LocationRule | None, LocationRule]] = set()
+
+        visited: set[LocationID] = set()
+
+        while True:
+            while current_wave:
+                parent, rule = current_wave.pop()
+                logger.debug(
+                    "processing rule %s with parent %s",
+                    rule.id,
+                    parent.id if parent else None,
+                )
+                graph.node(rule.id)
+                visited.add(rule.id)
+
+                if parent and rule:
+                    graph.edge(parent.id, rule.id)
+
+                logger.debug("  dependencies: %s", rule.dependencies())
+
+                for id in rule.dependencies():
+                    if id in visited:
+                        continue
+                    try:
+                        next_wave.add((rule, rules_by_id[id]))
+                    except KeyError:
+                        next_wave.add((rule, implied_locations[id]))
+
+            if not next_wave:
+                break
+
+            current_wave = next_wave
+            next_wave = set()
+
+        graph.view()
 
         return "dunno"
     else:

@@ -3,7 +3,8 @@ test_reports
 puzzle_inputs
 tests/test_data/answers.json
 # graphviz stuff
-Graph.gv.pdf
+*.gv
+*.gv.pdf
 
 # coverage report
 lcov.info
