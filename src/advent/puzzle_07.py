@@ -36,6 +36,9 @@ class LocationRule:
     def dependencies(self) -> set[LocationID]:
         raise NotImplementedError
 
+    def short_str(self) -> str:
+        raise NotImplementedError
+
 
 class Exact(LocationRule):
     # A is at 10606,13707
@@ -62,6 +65,9 @@ class Exact(LocationRule):
 
     def dependencies(self) -> set[LocationID]:
         return set()
+
+    def short_str(self) -> str:
+        return str(self)
 
 
 class Offset(LocationRule):
@@ -96,6 +102,9 @@ class Offset(LocationRule):
 
     def dependencies(self) -> set[LocationID]:
         return set([self.offset_from])
+
+    def short_str(self) -> str:
+        return f"{self.id} from {self.offset_from}"
 
 
 class Between(LocationRule):
@@ -137,6 +146,9 @@ class Between(LocationRule):
     def dependencies(self) -> set[LocationID]:
         return set([self.a, self.b])
 
+    def short_str(self) -> str:
+        return f"{self.id} between {self.a} + {self.b}"
+
 
 class Implied(LocationRule):
     @classmethod
@@ -156,6 +168,10 @@ class Implied(LocationRule):
 
     def dependencies(self) -> set[LocationID]:
         return set([rule.id for rule in self.implied_by])
+
+    def short_str(self) -> str:
+        stringified_rules = [rule.short_str() for rule in self.implied_by]
+        return f"{self.id} impl. by {stringified_rules}"
 
 
 RULES = (Exact, Offset, Between)
@@ -219,7 +235,9 @@ def main(input_data: str, sub_puzzle: int) -> str:
             len(implied_locations),
         )
 
-        graph = graphviz.Digraph(engine="neato", strict=True)
+        graph = graphviz.Digraph(
+            engine="neato", strict=True, graph_attr={"overlap": "false"}
+        )
 
         current_wave: set[tuple[LocationRule | None, LocationRule]] = set(
             [(None, start)]
@@ -236,7 +254,7 @@ def main(input_data: str, sub_puzzle: int) -> str:
                     rule.id,
                     parent.id if parent else None,
                 )
-                graph.node(rule.id)
+                graph.node(rule.id, label=f"{rule.short_str()}")
                 visited.add(rule.id)
 
                 if parent and rule:
@@ -245,12 +263,19 @@ def main(input_data: str, sub_puzzle: int) -> str:
                 logger.debug("  dependencies: %s", rule.dependencies())
 
                 for id in rule.dependencies():
-                    if id in visited:
-                        continue
                     for new_rule in rules_by_id[id]:
-                        next_wave.add((rule, new_rule))
+                        if id not in visited:
+                            next_wave.add((rule, new_rule))
+                        else:
+                            for dependency in new_rule.dependencies():
+                                graph.edge(new_rule.id, dependency)
                     if id in implied_locations:
-                        next_wave.add((rule, implied_locations[id]))
+                        implied_location = implied_locations[id]
+                        if id not in visited:
+                            next_wave.add((rule, implied_location))
+                        else:
+                            for dependency in implied_location.dependencies():
+                                graph.edge(implied_location.id, dependency)
 
             if not next_wave:
                 break
