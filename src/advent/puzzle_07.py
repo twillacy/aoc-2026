@@ -39,6 +39,16 @@ class LocationRule:
     def short_str(self) -> str:
         raise NotImplementedError
 
+    def mergeability_hash(self) -> int:
+        """Focusing only on the values and not the name of this rule, compute a hash used to check if it has identical semantics to another.
+
+        Not setting __hash__ to this because we don't want set() etc to auto-collapse these, they need some careful merging.
+        """
+        # We're interested in cases like this:
+        # SQCG is implied by rules: ['SH is offset: -99,257 from: SQCG', 'RDFWK is offset: -99,257 from: SQCG']
+        # these two rules make the same reference, so SH == RDFWK!
+        raise NotImplementedError
+
 
 class Exact(LocationRule):
     # A is at 10606,13707
@@ -68,6 +78,9 @@ class Exact(LocationRule):
 
     def short_str(self) -> str:
         return str(self)
+
+    def mergeability_hash(self) -> int:
+        return hash(self.location)
 
 
 class Offset(LocationRule):
@@ -105,6 +118,9 @@ class Offset(LocationRule):
 
     def short_str(self) -> str:
         return f"{self.id} from {self.offset_from}"
+
+    def mergeability_hash(self) -> int:
+        return hash((self.offset, self.offset_from))
 
 
 class Between(LocationRule):
@@ -149,6 +165,9 @@ class Between(LocationRule):
     def short_str(self) -> str:
         return f"{self.id} between {self.a} + {self.b}"
 
+    def mergeability_hash(self) -> int:
+        return hash((self.a, self.b))
+
 
 class Implied(LocationRule):
     @classmethod
@@ -173,12 +192,16 @@ class Implied(LocationRule):
         stringified_rules = [rule.short_str() for rule in self.implied_by]
         return f"{self.id} impl. by {stringified_rules}"
 
+    def mergeability_hash(self) -> int:
+        return hash((rule.mergeability_hash() for rule in self.implied_by))
+
 
 RULES = (Exact, Offset, Between)
 
 
 def main(input_data: str, sub_puzzle: int) -> str:
     rules_by_id: dict[LocationID, set[LocationRule]] = defaultdict(set)
+    rules_by_mergeability: dict[int, set[LocationRule]] = defaultdict(set)
 
     if sub_puzzle == 1:
         target = "SHOVEL"
@@ -196,9 +219,20 @@ def main(input_data: str, sub_puzzle: int) -> str:
             if match := rule_type.matches(line):
                 rule = rule_type.from_match(match)
                 rules_by_id[rule.id].add(rule)
+                rules_by_mergeability[rule.mergeability_hash()].add(rule)
 
-    for rule in rules_by_id.values():
-        logger.debug("Rule: %s", rule)
+    for rules in rules_by_id.values():
+        logger.debug("Explicit rule: %s", [str(rule) for rule in rules])
+        pass
+
+    for key, mergeable_rules in rules_by_mergeability.items():
+        if len(mergeable_rules) < 2:
+            continue
+        logger.debug(
+            "Semantically identical rules! %s: %s",
+            key,
+            [str(rule) for rule in mergeable_rules],
+        )
 
     start = rules_by_id[target].copy().pop()
 
@@ -230,6 +264,7 @@ def main(input_data: str, sub_puzzle: int) -> str:
 
         for implied_rule in implied_locations.values():
             logger.debug(implied_rule)
+            pass
         logger.debug(
             "^ Found %i locations implied somewhere but not explicitly defined",
             len(implied_locations),
@@ -249,18 +284,18 @@ def main(input_data: str, sub_puzzle: int) -> str:
         while True:
             while current_wave:
                 parent, rule = current_wave.pop()
-                logger.debug(
-                    "processing rule %s with parent %s",
-                    rule.id,
-                    parent.id if parent else None,
-                )
+                # logger.debug(
+                #     "processing rule %s with parent %s",
+                #     rule.id,
+                #     parent.id if parent else None,
+                # )
                 graph.node(rule.id, label=f"{rule.short_str()}")
                 visited.add(rule.id)
 
                 if parent and rule:
                     graph.edge(parent.id, rule.id)
 
-                logger.debug("  dependencies: %s", rule.dependencies())
+                # logger.debug("  dependencies: %s", rule.dependencies())
 
                 for id in rule.dependencies():
                     for new_rule in rules_by_id[id]:
