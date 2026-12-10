@@ -1,6 +1,5 @@
 import logging
 import re
-from collections import defaultdict
 from typing import Self
 
 from advent import LOGGER_NAME
@@ -31,6 +30,9 @@ class LocationRule:
     def solve(self, available_rules: dict[LocationID, Self]) -> Coordinate:
         raise NotImplementedError
 
+    def dependencies(self) -> set[LocationID]:
+        raise NotImplementedError
+
 
 class Exact(LocationRule):
     # A is at 10606,13707
@@ -52,6 +54,9 @@ class Exact(LocationRule):
 
     def solve(self, available_rules: dict[LocationID, LocationRule]) -> Coordinate:
         return self.location
+
+    def dependencies(self) -> set[LocationID]:
+        return set()
 
 
 class Offset(LocationRule):
@@ -79,6 +84,9 @@ class Offset(LocationRule):
         resolved_origin = available_rules[self.offset_from].solve(available_rules)
         return resolved_origin + self.offset
 
+    def dependencies(self) -> set[LocationID]:
+        return set([self.offset_from])
+
 
 class Between(LocationRule):
     # D is between E and B
@@ -104,6 +112,29 @@ class Between(LocationRule):
         resolved_a = available_rules[self.a].solve(available_rules)
         resolved_b = available_rules[self.b].solve(available_rules)
         return resolved_a.between(resolved_b)
+
+    def dependencies(self) -> set[LocationID]:
+        return set([self.a, self.b])
+
+
+class Implied(LocationRule):
+    @classmethod
+    def from_match(cls, match: re.Match[str]) -> Self:
+        raise NotImplementedError
+
+    def __str__(self):
+        stringified_rules = [str(rule) for rule in self.implied_by]
+        return f"{self.id} is implied by rules: {stringified_rules}"
+
+    def __init__(self, id: LocationID) -> None:
+        super(Implied, self).__init__(id=id)
+        self.implied_by: set[LocationRule] = set()
+
+    def add_implied_by(self, implied_by: LocationRule):
+        self.implied_by.add(implied_by)
+
+    def dependencies(self) -> set[LocationID]:
+        return set([rule.id for rule in self.implied_by])
 
 
 RULES = (Exact, Offset, Between)
@@ -136,31 +167,30 @@ def main(input_data: str, sub_puzzle: int) -> str:
 
     if sub_puzzle == 2:
         # undefined location names -> rules that mention them
-        rules_implying_locations: dict[LocationID, list[LocationRule]] = defaultdict(
-            list
-        )
+        implied_locations: dict[LocationID, Implied] = {}
         for rule in rules_by_id.values():
             if type(rule) is Exact:
                 # can't imply anything
                 continue
             if type(rule) is Offset:
                 if rule.offset_from not in rules_by_id:
-                    rules_implying_locations[rule.offset_from].append(rule)
+                    implied_rule = implied_locations.setdefault(
+                        rule.offset_from, Implied(rule.offset_from)
+                    )
+                    implied_rule.add_implied_by(rule)
             if type(rule) is Between:
                 if rule.a not in rules_by_id:
-                    rules_implying_locations[rule.a].append(rule)
+                    implied_rule = implied_locations.setdefault(rule.a, Implied(rule.a))
+                    implied_rule.add_implied_by(rule)
                 if rule.b not in rules_by_id:
-                    rules_implying_locations[rule.b].append(rule)
+                    implied_rule = implied_locations.setdefault(rule.b, Implied(rule.b))
+                    implied_rule.add_implied_by(rule)
 
-        for location, implying_rules in rules_implying_locations.items():
-            logger.debug(
-                "Location '%s' is implied by rules: %s",
-                location,
-                [str(rule) for rule in implying_rules],
-            )
+        for implied_rule in implied_locations.values():
+            logger.debug(implied_rule)
         logger.debug(
             "^ Found %i locations implied somewhere but not explicitly defined",
-            len(rules_implying_locations),
+            len(implied_locations),
         )
 
         return "dunno"
