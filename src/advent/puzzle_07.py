@@ -1,5 +1,6 @@
 import logging
 import re
+from collections import defaultdict
 from typing import Self
 
 import graphviz
@@ -29,7 +30,7 @@ class LocationRule:
     def __init__(self, id: LocationID) -> None:
         self.id = id
 
-    def solve(self, available_rules: dict[LocationID, Self]) -> Coordinate:
+    def solve(self, available_rules: dict[LocationID, set[Self]]) -> Coordinate | None:
         raise NotImplementedError
 
     def dependencies(self) -> set[LocationID]:
@@ -54,7 +55,9 @@ class Exact(LocationRule):
         super(Exact, self).__init__(id=id)
         self.location = location
 
-    def solve(self, available_rules: dict[LocationID, LocationRule]) -> Coordinate:
+    def solve(
+        self, available_rules: dict[LocationID, set[LocationRule]]
+    ) -> Coordinate | None:
         return self.location
 
     def dependencies(self) -> set[LocationID]:
@@ -82,9 +85,14 @@ class Offset(LocationRule):
         self.offset = offset
         self.offset_from = offset_from
 
-    def solve(self, available_rules: dict[LocationID, LocationRule]) -> Coordinate:
-        resolved_origin = available_rules[self.offset_from].solve(available_rules)
-        return resolved_origin + self.offset
+    def solve(
+        self, available_rules: dict[LocationID, set[LocationRule]]
+    ) -> Coordinate | None:
+        for rule in available_rules[self.offset_from]:
+            resolved_origin = rule.solve(available_rules)
+            if resolved_origin is None:
+                return None
+            return resolved_origin + self.offset
 
     def dependencies(self) -> set[LocationID]:
         return set([self.offset_from])
@@ -110,10 +118,21 @@ class Between(LocationRule):
         self.a = a
         self.b = b
 
-    def solve(self, available_rules: dict[LocationID, LocationRule]) -> Coordinate:
-        resolved_a = available_rules[self.a].solve(available_rules)
-        resolved_b = available_rules[self.b].solve(available_rules)
-        return resolved_a.between(resolved_b)
+    def solve(
+        self, available_rules: dict[LocationID, set[LocationRule]]
+    ) -> Coordinate | None:
+        resolved_a = None
+        resolved_b = None
+        for rule in available_rules[self.a]:
+            resolved_a = rule.solve(available_rules)
+            if resolved_a:
+                break
+        for rule in available_rules[self.b]:
+            resolved_b = rule.solve(available_rules)
+            if resolved_b:
+                break
+        if resolved_a is not None and resolved_b is not None:
+            return resolved_a.between(resolved_b)
 
     def dependencies(self) -> set[LocationID]:
         return set([self.a, self.b])
@@ -143,7 +162,7 @@ RULES = (Exact, Offset, Between)
 
 
 def main(input_data: str, sub_puzzle: int) -> str:
-    rules_by_id: dict[LocationID, LocationRule] = {}
+    rules_by_id: dict[LocationID, set[LocationRule]] = defaultdict(set)
 
     if sub_puzzle == 1:
         target = "SHOVEL"
@@ -160,33 +179,38 @@ def main(input_data: str, sub_puzzle: int) -> str:
         for rule_type in RULES:
             if match := rule_type.matches(line):
                 rule = rule_type.from_match(match)
-                rules_by_id[rule.id] = rule
+                rules_by_id[rule.id].add(rule)
 
     for rule in rules_by_id.values():
         logger.debug("Rule: %s", rule)
 
-    start = rules_by_id[target]
+    start = rules_by_id[target].copy().pop()
 
     if sub_puzzle == 2:
         # undefined location names -> rules that mention them
         implied_locations: dict[LocationID, Implied] = {}
-        for rule in rules_by_id.values():
-            if type(rule) is Exact:
-                # can't imply anything
-                continue
-            if type(rule) is Offset:
-                if rule.offset_from not in rules_by_id:
-                    implied_rule = implied_locations.setdefault(
-                        rule.offset_from, Implied(rule.offset_from)
-                    )
-                    implied_rule.add_implied_by(rule)
-            if type(rule) is Between:
-                if rule.a not in rules_by_id:
-                    implied_rule = implied_locations.setdefault(rule.a, Implied(rule.a))
-                    implied_rule.add_implied_by(rule)
-                if rule.b not in rules_by_id:
-                    implied_rule = implied_locations.setdefault(rule.b, Implied(rule.b))
-                    implied_rule.add_implied_by(rule)
+        for rules in rules_by_id.values():
+            for rule in rules:
+                if type(rule) is Exact:
+                    # can't imply anything
+                    continue
+                if type(rule) is Offset:
+                    if rule.offset_from not in rules_by_id:
+                        implied_rule = implied_locations.setdefault(
+                            rule.offset_from, Implied(rule.offset_from)
+                        )
+                        implied_rule.add_implied_by(rule)
+                if type(rule) is Between:
+                    if rule.a not in rules_by_id:
+                        implied_rule = implied_locations.setdefault(
+                            rule.a, Implied(rule.a)
+                        )
+                        implied_rule.add_implied_by(rule)
+                    if rule.b not in rules_by_id:
+                        implied_rule = implied_locations.setdefault(
+                            rule.b, Implied(rule.b)
+                        )
+                        implied_rule.add_implied_by(rule)
 
         for implied_rule in implied_locations.values():
             logger.debug(implied_rule)
@@ -224,7 +248,8 @@ def main(input_data: str, sub_puzzle: int) -> str:
                     if id in visited:
                         continue
                     try:
-                        next_wave.add((rule, rules_by_id[id]))
+                        for new_rule in rules_by_id[id]:
+                            next_wave.add((rule, new_rule))
                     except KeyError:
                         next_wave.add((rule, implied_locations[id]))
 
