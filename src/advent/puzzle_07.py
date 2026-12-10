@@ -247,10 +247,9 @@ def main(input_data: str, sub_puzzle: int) -> str:
                 for id in rule.dependencies():
                     if id in visited:
                         continue
-                    try:
-                        for new_rule in rules_by_id[id]:
-                            next_wave.add((rule, new_rule))
-                    except KeyError:
+                    for new_rule in rules_by_id[id]:
+                        next_wave.add((rule, new_rule))
+                    if id in implied_locations:
                         next_wave.add((rule, implied_locations[id]))
 
             if not next_wave:
